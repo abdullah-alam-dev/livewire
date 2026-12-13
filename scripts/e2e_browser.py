@@ -391,10 +391,12 @@ def scenario_socket_drop(browser: Browser) -> None:
               f"{len(full)} chars")
         page.wait_for_function("LW.state === 'idle'", timeout=15000)
 
+        # submit through the page's own input path the instant the socket closes, so it is offline for sure
+        page.evaluate("""() => ws.addEventListener('close', () => {
+            submitText('what is dns'); window.__queued = outQueue.length; }, { once: true })""")
         srv.post(f"/api/debug/drop/{sid}")
-        page.wait_for_function("LW.link === 'reconnecting'")
-        typed(page, "what is dns")                                   # typed while offline: queued
-        queued = page.evaluate("outQueue.length")
+        page.wait_for_function("window.__queued !== undefined")
+        queued = page.evaluate("window.__queued")
         t2 = wait_turn(page, 2, "ttft_ms")
         check("message typed while offline was queued, delivered and answered",
               queued == 1 and t2["reply"].startswith("DNS is"), f"queued={queued}")
