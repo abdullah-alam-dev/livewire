@@ -166,7 +166,7 @@ th{font-size:10px;letter-spacing:.1em;color:var(--faint);font-weight:600;text-tr
   <section class="panel">
     <div class="ph">
       <div class="tabs" role="tablist"><button id="tabHud" class="act" role="tab">Latency HUD</button><button id="tabReplay" role="tab">Replay</button></div>
-      <div class="r"><button class="btn" id="export" style="height:26px">EXPORT JSON</button></div>
+      <div class="r"><button class="btn" id="newSession" style="height:26px" title="Start over: clears this conversation">NEW SESSION</button><button class="btn" id="export" style="height:26px">EXPORT JSON</button></div>
     </div>
     <div class="hud" id="hud">
       <div class="stats">
@@ -207,8 +207,10 @@ const STAGES = [
   ["e2e_ms", "Input end → first output", "--ok"],
 ];
 
+// the static build keeps its session across reloads and tabs; the server build per tab
+function idStore() { return window.LW_STATIC ? localStorage : sessionStorage; }
 const LW = window.LW = {
-  sessionId: sessionStorage.getItem("lw.session") || null,
+  sessionId: idStore().getItem("lw.session") || null,
   lastSeq: 0, state: "idle", link: "connecting",
   caps: { mic: "unknown", asr: "unsupported", tts: "unsupported", detail: "" },
   ladder: null, brain: null, speaking: false, listening: false, micLive: false,
@@ -245,7 +247,8 @@ function badge(id, cls, text) {
 function voiceIn() { const c = LW.caps; return c.asr === "available" && c.mic !== "denied" && c.mic !== "unavailable"; }
 function renderBadges() {
   const c = LW.caps;
-  badge("link", { connected: "ok", connecting: "warn", reconnecting: "warn" }[LW.link] || "fail", LW.link);
+  badge("link", { connected: "ok", connecting: "warn", reconnecting: "warn" }[LW.link] || "fail",
+        window.LW_ENGINE && LW.link === "connected" ? "in-browser" : LW.link);
   badge("mic", c.mic === "granted" ? (LW.micLive ? "live" : "ok") : c.mic === "unknown" ? "" : "fail",
         { granted: LW.micLive ? "live" : "granted", denied: "denied", unavailable: "none", unknown: "not asked" }[c.mic]);
   badge("asr", c.asr === "available" ? (LW.listening ? "live" : "ok") : "fail",
@@ -262,7 +265,7 @@ function renderBadges() {
 /* ---------------- WebSocket with session resume ---------------- */
 function wsUrl() { return (location.protocol === "https:" ? "wss://" : "ws://") + location.host + "/ws"; }
 function connect() {
-  ws = new WebSocket(wsUrl());
+  ws = window.LW_ENGINE ? new window.LW_ENGINE.socket() : new WebSocket(wsUrl());
   ready = false;
   ws.onopen = () => ws.send(JSON.stringify({ type: "hello", session_id: LW.sessionId, last_seq: LW.lastSeq }));
   ws.onmessage = (m) => { let ev; try { ev = JSON.parse(m.data); } catch { return; } onEvent(ev); };
@@ -316,7 +319,7 @@ function onSession(ev) {
   if (!ev.resumed && had && LW.turns.size) notice("The previous session had expired on the server, so a fresh one started.", "info", "expired");
   // new session, a gap in the event log, or a page reload: rebuild from the authoritative snapshot
   if (!ev.resumed || ev.gap || fresh) rebuild(ev);
-  LW.sessionId = ev.session_id; sessionStorage.setItem("lw.session", ev.session_id);
+  LW.sessionId = ev.session_id; idStore().setItem("lw.session", ev.session_id);
   LW.link = "connected"; clearNotice("link");
   if (ev.resumed && !fresh) notice(`Reconnected. Session resumed: ${ev.replay} missed event${ev.replay === 1 ? "" : "s"} replayed, nothing lost.`, "info", "resumed", false);
   LW.brain = ev.brain; LW.ladder = ev.ladder;
@@ -821,9 +824,15 @@ $("tabHud").onclick = () => tab("hud"); $("tabReplay").onclick = () => tab("repl
 $("export").onclick = async () => {
   let blob;
   try {
-    const r = await fetch(`/api/sessions/${encodeURIComponent(LW.sessionId)}/export`);
-    if (!r.ok) throw new Error(String(r.status));
-    blob = await r.blob();
+    if (window.LW_ENGINE) {
+      const json = window.LW_ENGINE.exportJson(LW.sessionId);
+      if (!json) throw new Error("unknown session");
+      blob = new Blob([json], { type: "application/json" });
+    } else {
+      const r = await fetch(`/api/sessions/${encodeURIComponent(LW.sessionId)}/export`);
+      if (!r.ok) throw new Error(String(r.status));
+      blob = await r.blob();
+    }
   } catch {
     // server unreachable: export what this browser recorded
     const turns = [...LW.turns.entries()].map(([id, t]) => ({ id, ...t }));
@@ -839,7 +848,17 @@ setCaps({ tts: tts.supported() ? "available" : "unsupported" });
 setupAsr();
 probeMic();
 drawWave();
-connect();
+$("newSession").onclick = () => {
+  tts.cancel();
+  idStore().removeItem("lw.session");
+  if (window.LW_ENGINE) window.LW_ENGINE.reset();
+  location.reload();
+};
+(window.LW_BOOT || Promise.resolve()).then(() => {
+  if (window.LW_ENGINE) notice(`Running entirely in your browser: the Python engine runs on ${window.LW_ENGINE.kind} with the local brain. ` +
+    "Model providers need outbound sockets, so they are available only when you run the server (uvicorn app:app).", "info", "static");
+  connect();
+});
 </script>
 </body>
 </html>

@@ -41,6 +41,7 @@ from .protocol import (
     TtsStarted,
     event,
 )
+from .brain import BrainContext
 from .providers import Conversation, ResilientBrain
 from .state import State, StateMachine
 
@@ -325,7 +326,7 @@ class Session:
 
     async def client_timings(self, msg: ClientTimings) -> None:
         turn = self._turn(msg.turn_id)
-        if turn is None:
+        if turn is None or turn.client.get("_restored"):
             return
         for k, v in msg.model_dump(exclude={"type", "turn_id"}).items():
             if v is not None:
@@ -370,7 +371,32 @@ class Session:
             "degradations": self.degradations,
             "turns": [t.record() for t in self.turns],
             "summary": self.summary(),
+            "context": {
+                "last_topic": self.convo.brain_ctx.last_topic,
+                "last_reply": self.convo.brain_ctx.last_reply,
+                "turn": self.convo.brain_ctx.turn,
+            },
         }
+
+    @classmethod
+    def from_export(cls, brain: ResilientBrain, data: dict[str, Any]) -> "Session":
+        """Rebuild a finished conversation from :meth:`export` output (used by the browser build
+        to survive a page reload). Measured timings are restored as recorded, never recomputed."""
+        s = cls(brain, session_id=data["session_id"])
+        s.created_at = data.get("created_at", s.created_at)
+        s.degradations = list(data.get("degradations", []))
+        for rec in data.get("turns", []):
+            t = Turn(id=rec["id"], modality=rec["modality"], user_text=rec["user"],
+                     started_at=rec["started_at"], reply=rec["reply"], sentences=list(rec["sentences"]),
+                     sources=list(rec["sources"]), interrupted=rec["interrupted"],
+                     interrupt_trigger=rec.get("interrupt_trigger"), generating=False,
+                     metrics=dict(rec["metrics"]))
+            t.client = {"_restored": True}
+            s.turns.append(t)
+            s.convo.add(t.user_text, t.reply)
+        ctx = data.get("context") or {}
+        s.convo.brain_ctx = BrainContext(ctx.get("last_topic"), ctx.get("last_reply"), int(ctx.get("turn", 0)))
+        return s
 
 
 class SessionManager:

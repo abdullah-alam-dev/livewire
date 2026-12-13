@@ -69,10 +69,14 @@ def test_socket_drop_mid_reply_then_resume_loses_nothing():
         assert tokens == next(e for e in rest if e["type"] == "turn_end")["reply"]
 
 
-def test_unknown_session_starts_fresh():
-    with client() as c, c.websocket_connect("/ws") as ws:
-        h = handshake(ws, "does-not-exist", 7)
-        assert h["resumed"] is False and h["session_id"] != "does-not-exist"
+def test_unknown_session_starts_fresh_and_index_health_serve():
+    with client() as c:
+        with c.websocket_connect("/ws") as ws:
+            h = handshake(ws, "does-not-exist", 7)
+            assert h["resumed"] is False and h["session_id"] != "does-not-exist"
+        assert "LIVEWIRE" in c.get("/").text
+        health = c.get("/api/health").json()
+        assert health["ok"] and health["brain"]["active"] == "local" and health["sessions"] == 1
 
 
 def test_export_contains_turns_timings_and_degradations():
@@ -91,13 +95,6 @@ def test_export_contains_turns_timings_and_degradations():
         assert c.get("/api/sessions/nope/export").status_code == 404
 
 
-def test_index_and_health():
-    with client() as c:
-        assert "LIVEWIRE" in c.get("/").text
-        h = c.get("/api/health").json()
-        assert h["ok"] and h["brain"]["active"] == "local"
-
-
 def test_debug_drop_only_when_enabled():
     with client() as c:
         assert c.post("/api/debug/drop/x").status_code in (404, 405)
@@ -106,3 +103,43 @@ def test_debug_drop_only_when_enabled():
         assert c.post(f"/api/debug/drop/{sid}").json() == {"dropped": sid}
         with pytest.raises(WebSocketDisconnect):
             ws.receive_json()
+
+
+@pytest.mark.anyio
+async def test_browser_engine_link_save_restore_resume():
+    """web.py (the Pyodide transport) on CPython: same gateway, saved session survives a 'reload'."""
+    import asyncio
+    import json
+
+    import web
+
+    got, saved = [], {}
+    web.configure(lambda sid, data: saved.update({sid: data}))
+    link = web.new_link(lambda m: got.append(json.loads(m)), lambda code, reason: None)
+    link.send(json.dumps({"type": "hello"}))
+    link.send(json.dumps({"type": "caps", "mic": "unknown", "asr": "unsupported", "tts": "unsupported"}))
+    link.send(json.dumps({"type": "text_input", "text": "what is dns"}))
+    for _ in range(200):
+        if saved:
+            break
+        await asyncio.sleep(0.01)
+    sid = got[0]["session_id"]
+    assert got[0]["type"] == "session" and any(e["type"] == "turn_end" for e in got)
+    link.close()
+    web.gateway.manager.sessions.clear()                      # the page reloads: the engine starts empty
+    assert web.restore(saved[sid]) == sid
+    got.clear()
+    link = web.new_link(lambda m: got.append(json.loads(m)), lambda code, reason: None)
+    link.send(json.dumps({"type": "hello", "session_id": sid}))
+    link.send(json.dumps({"type": "text_input", "text": "tell me more"}))
+    for _ in range(200):
+        if any(e["type"] == "turn_end" for e in got):
+            break
+        await asyncio.sleep(0.01)
+    hello = got[0]
+    assert hello["resumed"] and hello["turns"][0]["reply"].startswith("DNS is")
+    assert hello["turns"][0]["metrics"]["ttft_ms"] is not None          # recorded timings, not recomputed
+    follow = next(e for e in got if e["type"] == "turn_end")
+    assert follow["turn_id"] == 2 and follow["reply"].startswith("Your device asks a resolver")  # context kept
+    link.close()
+    web.configure(None)

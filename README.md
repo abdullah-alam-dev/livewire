@@ -2,6 +2,10 @@
 
 **Talk to an AI. Watch every millisecond.**
 
+**▶ Live demo: https://abdullah-alam-dev.github.io/livewire/** (Chrome or Edge recommended for voice; nothing to install, no API key)
+
+[![ci](https://github.com/abdullah-alam-dev/livewire/actions/workflows/ci.yml/badge.svg)](https://github.com/abdullah-alam-dev/livewire/actions/workflows/ci.yml)
+
 LIVEWIRE is a real-time voice AI that shows its work. Every turn gets a measured latency waterfall (speech end → recognition → first token → streaming → first audio). You can talk over it and it stops and listens (barge-in). When the mic, the speech engine, the model provider or the network fails, a designed degradation ladder keeps the conversation going.
 
 It runs with **no API key and no paid service**. The browser's Web Speech API handles recognition and synthesis, and a deterministic local brain streams the replies. Gemini or any OpenAI-compatible endpoint can be plugged in behind the same streaming interface, and it falls back automatically when the provider fails.
@@ -23,6 +27,21 @@ uvicorn app:app
 Open **http://localhost:8000** in Chrome or Edge. Then hold **TALK** (or <kbd>Space</kbd>) and speak, turn on **HANDS-FREE**, or type. To interrupt a reply, talk, press TALK, press <kbd>Esc</kbd> or type.
 
 Requires Python 3.11+. The test suite passes in fresh virtual environments on Python 3.11.18 and 3.14 installed only from `requirements.txt`.
+
+## Live demo: the same Python engine, running in your browser
+
+GitHub Pages can only serve static files, so the live demo runs LIVEWIRE's Python engine inside the page with [Pyodide](https://pyodide.org) 314.0.8 (CPython 3.14 compiled to WebAssembly). It uses the same session engine, protocol validation, state machine, local brain, sentence chunker and latency math. `livewire/gateway.py` is the framework-free API that both transports share:
+
+| | `uvicorn app:app` (server) | Live demo (static) |
+|---|---|---|
+| Transport | WebSocket → `app.py` | a socket-shaped object → `web.py` in Pyodide, same messages |
+| Brain | local, or OpenAI-compatible / Gemini with fallback | **local brain only.** Providers need outbound HTTP streaming, which the in-browser engine does not do. |
+| Speech | browser Web Speech API | the same |
+| Survives a reload | server keeps the session (15 min) | finished turns are saved to `localStorage` and restored, including the brain's follow-up context |
+| Socket-drop rung | reconnect + resume | not applicable (no network between page and engine) |
+| "Server" timings | server process | the Pyodide engine in the same tab. The browser's `performance.now()` resolution limits these to about 0.1 ms. |
+
+On first load the page shows real progress: downloading the engine from jsDelivr, loading pydantic, loading LIVEWIRE, restoring your saved session, ready. If the CDN is unreachable it says so and offers **Retry** instead of hanging. **NEW SESSION** clears the saved conversation. The site is built by `scripts/build_site.py` and deployed by CI to the `gh-pages` branch on every push to `master`.
 
 ## How it works
 
@@ -117,15 +136,15 @@ Actual output of the run behind this table (Intel Core i5-6300U laptop, 16 GB RA
 
 | Stage (50 turns) | p50 | p95 | max |
 |---|---:|---:|---:|
-| send `asr_final` → `final_transcript` (client) | 1.34 ms | 4.60 ms | 5.82 ms |
-| send `asr_final` → first token (client) | 1.63 ms | 4.74 ms | 7.09 ms |
-| input received → first token (server) | 0.67 ms | 2.52 ms | 4.00 ms |
-| input received → first sentence (server) | 3.65 ms | 7.67 ms | 8.40 ms |
-| send → first sentence (client) | 4.98 ms | 9.00 ms | 10.58 ms |
-| send → `turn_end`, full reply (client) | 8.85 ms | 13.28 ms | 15.12 ms |
-| streaming rate (server) | 5,144 tok/s | 6,811 tok/s | 7,001 tok/s |
+| send `asr_final` → `final_transcript` (client) | 1.37 ms | 4.77 ms | 20.84 ms |
+| send `asr_final` → first token (client) | 1.66 ms | 5.61 ms | 20.90 ms |
+| input received → first token (server) | 0.68 ms | 2.25 ms | 3.06 ms |
+| input received → first sentence (server) | 3.59 ms | 8.60 ms | 13.39 ms |
+| send → first sentence (client) | 4.83 ms | 11.39 ms | 21.82 ms |
+| send → `turn_end`, full reply (client) | 8.49 ms | 17.54 ms | 23.46 ms |
+| streaming rate (server) | 5,308 tok/s | 6,990 tok/s | 9,367 tok/s |
 
-Replies were 9–40 tokens (median 28). The whole run took 0.55 s of wall time.
+Replies were 9–40 tokens (median 28). The whole run took 0.60 s of wall time.
 
 **How to read this honestly.** These numbers measure LIVEWIRE's own overhead: the protocol, session engine, sentence chunking, socket, and a local brain that is a keyword matcher, not a neural network. That is why tokens/s is in the thousands. A real LLM adds its own time to first token, typically hundreds of milliseconds, and streams far slower. Real speech recognition and synthesis add their own latency too. None of those are in this table, because none were measured here. Run the bench on your machine with `python -m livewire.bench --json out.json`. `--pace <ms>` adds a fixed delay per token to the local brain if you want to see how a slower stream looks in the HUD.
 
@@ -185,7 +204,10 @@ Every turn is recorded with its transcript, reply, sentences, which brain produc
 pytest -q                                   # 70 tests, about 3 s
 pip install -r requirements-dev.txt         # Playwright (uses your installed Chrome; no browser download)
 python scripts/e2e_browser.py --screenshot docs/waterfall.png   # 37 browser checks against real servers
+python scripts/build_site.py && python scripts/e2e_static.py   # 14 checks on the Pyodide static build
 ```
+
+CI (`.github/workflows/ci.yml`) runs on every push to `master`. It runs pytest and the bench on Python 3.11 and 3.14, then both browser suites in Chrome, then builds the static site and deploys it to `gh-pages` as `github-actions[bot]`.
 
 | Suite | What it covers |
 |---|---|
@@ -198,6 +220,8 @@ python scripts/e2e_browser.py --screenshot docs/waterfall.png   # 37 browser che
 | `test_degrade.py` | every ladder rung |
 | `test_session.py` | event order, barge-in mid-generation and mid-playback, typed interruption, playback/TTS edge cases, resume and gap detection |
 | `test_server.py` | real WebSocket turn, malformed input, handshake/protocol check, **drop mid-reply + resume with no gaps or duplicates**, export, debug endpoint gating |
+
+`scripts/e2e_static.py` checks the static build, locally or with `--url` against the live site. It covers the engine booting with progress, a typed turn and a voice turn, barge-in, replay, export, reload persistence with brain context, NEW SESSION, the 375 px wide layout, and a blocked CDN showing Retry. It also fails on any console error, page error or failed request.
 
 `scripts/e2e_browser.py` drives the real page in Chrome. The only fakes are the two speech *engines* (`scripts/fake_speech.js`). They implement the Web Speech API surface the page uses and produce results only when the test "speaks". It checks a push-to-talk voice turn, a typed turn, barge-in by button, by voice (hands-free) and by typing, the echo guard, mic denied, no Web Speech API, the full provider-failure ladder, and socket drop + resume + offline queue + page reload.
 
@@ -233,7 +257,10 @@ python scripts/e2e_browser.py --screenshot docs/waterfall.png   # 37 browser che
 
 ```
 app.py                  FastAPI app: /, /ws, /api/health, /api/sessions/{id}/export
+web.py                  in-browser transport for the static build (Pyodide)
 static/index.html       the whole frontend (HTML/CSS/vanilla JS, no build step)
+static/boot.js          static build only: loads Pyodide + the engine, progress and retry UI
+livewire/gateway.py     framework-free API shared by app.py and web.py
 livewire/protocol.py    typed client messages + server event set
 livewire/state.py       conversation state machine
 livewire/session.py     session engine: turns, barge-in, event log, resume, export
@@ -244,7 +271,7 @@ livewire/knowledge.py   42-topic knowledge base
 livewire/providers.py   provider interface, OpenAI-compatible + Gemini, fallback wrapper
 livewire/degrade.py     degradation-ladder decisions
 livewire/bench.py       python -m livewire.bench
-scripts/                browser E2E + simulated speech engines
+scripts/                browser E2E (server + static), simulated speech engines, build_site.py
 tests/                  pytest suite
 ```
 

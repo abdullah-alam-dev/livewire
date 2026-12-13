@@ -16,9 +16,10 @@ import logging
 import os
 import time
 from dataclasses import dataclass, field
-from typing import Any, AsyncIterator, Awaitable, Callable, Mapping, Protocol
+from typing import TYPE_CHECKING, Any, AsyncIterator, Awaitable, Callable, Mapping, Protocol
 
-import httpx
+if TYPE_CHECKING:  # httpx is only needed by the remote providers, imported when one is used
+    import httpx
 
 from .brain import BrainContext, LocalBrain
 
@@ -72,6 +73,12 @@ class LocalProvider:
 # ---------------------------------------------------------------------------
 # Remote providers (optional — never required)
 # ---------------------------------------------------------------------------
+def _new_client() -> httpx.AsyncClient:
+    import httpx
+
+    return httpx.AsyncClient(timeout=httpx.Timeout(30.0, connect=5.0))
+
+
 async def _sse_data(resp: httpx.Response) -> AsyncIterator[str]:
     """Yield the payload of each ``data:`` line of a server-sent-events stream."""
     async for line in resp.aiter_lines():
@@ -106,7 +113,7 @@ class OpenAICompatProvider:
             "messages": [{"role": "system", "content": SYSTEM_PROMPT}, *convo.history,
                          {"role": "user", "content": text}],
         }
-        client = self.client or httpx.AsyncClient(timeout=httpx.Timeout(30.0, connect=5.0))
+        client = self.client or _new_client()
         try:
             async with client.stream("POST", f"{self.base_url}/chat/completions", json=body,
                                      headers=headers) as resp:
@@ -153,7 +160,7 @@ class GeminiProvider:
         contents.append({"role": "user", "parts": [{"text": text}]})
         body = {"contents": contents, "systemInstruction": {"parts": [{"text": SYSTEM_PROMPT}]}}
         url = f"{self.base_url}/models/{self.model}:streamGenerateContent?alt=sse"
-        client = self.client or httpx.AsyncClient(timeout=httpx.Timeout(30.0, connect=5.0))
+        client = self.client or _new_client()
         try:
             async with client.stream("POST", url, json=body,
                                      headers={"x-goog-api-key": self.api_key}) as resp:

@@ -19,9 +19,8 @@ from fastapi import FastAPI, HTTPException, WebSocket, WebSocketDisconnect
 from fastapi.responses import FileResponse, JSONResponse
 
 from livewire import __version__
-from livewire.protocol import PROTOCOL_VERSION, Hello, ProtocolError, parse_client_message
+from livewire.gateway import Gateway, HandshakeError
 from livewire.providers import ResilientBrain, build_brain
-from livewire.session import Session, SessionManager
 
 log = logging.getLogger("livewire")
 STATIC = Path(__file__).parent / "static"
@@ -51,7 +50,7 @@ def create_app(
     debug: bool | None = None,
     sweep_interval_s: float = 60.0,
 ) -> FastAPI:
-    manager = SessionManager(brain_factory or build_brain)
+    gateway = Gateway(brain_factory or build_brain)
     sockets: dict[str, WebSocket] = {}
     debug = os.environ.get("LIVEWIRE_DEBUG") == "1" if debug is None else debug
 
@@ -63,18 +62,18 @@ def create_app(
         async def sweeper() -> None:
             while True:
                 await asyncio.sleep(sweep_interval_s)
-                await manager.sweep()
+                await gateway.sweep()
 
         task = asyncio.create_task(sweeper())
         try:
             yield
         finally:
             task.cancel()
-            for s in list(manager.sessions.values()):
-                await s.close()
+            await gateway.close()
 
     app = FastAPI(title="LIVEWIRE", version=__version__, lifespan=lifespan)
-    app.state.manager = manager
+    app.state.gateway = gateway
+    app.state.manager = gateway.manager
 
     @app.get("/", include_in_schema=False)
     async def index() -> FileResponse:
@@ -82,17 +81,15 @@ def create_app(
 
     @app.get("/api/health")
     async def health() -> dict[str, Any]:
-        probe = manager.brain_factory().status()
-        return {"ok": True, "version": __version__, "brain": probe, "sessions": len(manager.sessions)}
+        return gateway.health()
 
     @app.get("/api/sessions/{sid}/export")
     async def export(sid: str) -> JSONResponse:
-        s = manager.get(sid)
-        if s is None:
+        data = gateway.export(sid)
+        if data is None:
             raise HTTPException(404, "unknown or expired session")
         return JSONResponse(
-            s.export(),
-            headers={"Content-Disposition": f'attachment; filename="livewire-session-{sid}.json"'},
+            data, headers={"Content-Disposition": f'attachment; filename="livewire-session-{sid}.json"'},
         )
 
     if debug:
@@ -111,30 +108,18 @@ def create_app(
         await ws.accept()
         try:
             raw = await asyncio.wait_for(ws.receive_text(), HELLO_TIMEOUT_S)
-            hello = parse_client_message(raw)
-            if not isinstance(hello, Hello):
-                raise ProtocolError("first message must be hello")
-            if hello.protocol != PROTOCOL_VERSION:
-                raise ProtocolError(f"protocol {hello.protocol} not supported (server speaks {PROTOCOL_VERSION})")
-        except (asyncio.TimeoutError, ProtocolError, WebSocketDisconnect) as exc:
+            session, outbox = await gateway.open(raw)
+        except (asyncio.TimeoutError, HandshakeError, WebSocketDisconnect) as exc:
             with contextlib.suppress(Exception):
                 await ws.send_json({"type": "error", "code": "bad_handshake", "message": str(exc)})
                 await ws.close(code=4400)
             return
 
-        await manager.sweep()
-        session = manager.get(hello.session_id)
-        resumed = session is not None
-        if session is None:
-            session = manager.create()
         old = sockets.get(session.id)
         if old is not None:  # same session opened elsewhere: newest socket wins
             with contextlib.suppress(Exception):
                 await old.close(code=4001, reason="superseded")
         sockets[session.id] = ws
-        outbox = session.attach(hello.last_seq, resumed=resumed)
-        if hello.session_id and not resumed:
-            log.info("session %s expired; started %s", hello.session_id, session.id)
 
         async def writer() -> None:
             try:
@@ -149,20 +134,7 @@ def create_app(
         wtask = asyncio.create_task(writer())
         try:
             while True:
-                raw = await ws.receive_text()
-                try:
-                    msg = parse_client_message(raw)
-                except ProtocolError as exc:
-                    await session.emit("error", code="bad_message", message=str(exc))
-                    continue
-                if isinstance(msg, Hello):
-                    await session.emit("error", code="bad_message", message="hello already received")
-                    continue
-                try:
-                    await session.handle(msg)
-                except Exception as exc:  # a handler bug must not kill the conversation
-                    log.exception("handler error")
-                    await session.emit("error", code="internal", message=str(exc)[:200])
+                await gateway.dispatch(session, await ws.receive_text())
         except (WebSocketDisconnect, RuntimeError):
             pass
         finally:
