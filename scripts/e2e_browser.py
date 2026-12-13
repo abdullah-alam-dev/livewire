@@ -353,6 +353,7 @@ def scenario_provider_failure(browser: Browser) -> None:
 
         # a provider that accepts the request but never sends a token hits the first-token deadline
         hang = socket.socket()
+        hang.setsockopt(socket.SOL_SOCKET, socket.SO_REUSEADDR, 1)   # the old port may sit in TIME_WAIT (Linux)
         hang.bind(("127.0.0.1", llm.port))
         hang.listen()                                   # accepts connections, never answers
         time.sleep(2.2)
