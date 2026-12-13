@@ -10,6 +10,7 @@ import contextlib
 import json
 import logging
 import os
+import sys
 from contextlib import asynccontextmanager
 from pathlib import Path
 from typing import Any, Callable
@@ -18,13 +19,30 @@ from fastapi import FastAPI, HTTPException, WebSocket, WebSocketDisconnect
 from fastapi.responses import FileResponse, JSONResponse
 
 from livewire import __version__
-from livewire.protocol import Hello, ProtocolError, parse_client_message
+from livewire.protocol import PROTOCOL_VERSION, Hello, ProtocolError, parse_client_message
 from livewire.providers import ResilientBrain, build_brain
 from livewire.session import Session, SessionManager
 
 log = logging.getLogger("livewire")
 STATIC = Path(__file__).parent / "static"
 HELLO_TIMEOUT_S = 10.0
+
+
+def _quiet_windows_resets(loop: asyncio.AbstractEventLoop) -> None:
+    """Drop the proactor's ConnectionResetError log noise when a peer resets a socket.
+
+    The reset itself is handled where it matters (provider fallback, socket resume); only the
+    duplicate traceback that asyncio prints from ``_call_connection_lost`` is suppressed.
+    """
+    previous = loop.get_exception_handler()
+
+    def handler(lp: asyncio.AbstractEventLoop, ctx: dict[str, Any]) -> None:
+        if isinstance(ctx.get("exception"), ConnectionResetError) and \
+                "_call_connection_lost" in repr(ctx.get("handle")):
+            return
+        (previous or (lambda l, c: l.default_exception_handler(c)))(lp, ctx)
+
+    loop.set_exception_handler(handler)
 
 
 def create_app(
@@ -39,6 +57,9 @@ def create_app(
 
     @asynccontextmanager
     async def lifespan(_: FastAPI):
+        if sys.platform == "win32":
+            _quiet_windows_resets(asyncio.get_running_loop())
+
         async def sweeper() -> None:
             while True:
                 await asyncio.sleep(sweep_interval_s)
@@ -93,6 +114,8 @@ def create_app(
             hello = parse_client_message(raw)
             if not isinstance(hello, Hello):
                 raise ProtocolError("first message must be hello")
+            if hello.protocol != PROTOCOL_VERSION:
+                raise ProtocolError(f"protocol {hello.protocol} not supported (server speaks {PROTOCOL_VERSION})")
         except (asyncio.TimeoutError, ProtocolError, WebSocketDisconnect) as exc:
             with contextlib.suppress(Exception):
                 await ws.send_json({"type": "error", "code": "bad_handshake", "message": str(exc)})

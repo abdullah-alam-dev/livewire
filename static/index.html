@@ -321,9 +321,13 @@ function onSession(ev) {
   if (ev.resumed && !fresh) notice(`Reconnected. Session resumed: ${ev.replay} missed event${ev.replay === 1 ? "" : "s"} replayed, nothing lost.`, "info", "resumed", false);
   LW.brain = ev.brain; LW.ladder = ev.ladder;
   onState(ev.state);
-  for (const n of (ev.ladder && ev.ladder.notices) || []) notice(n, "warn", n);
+  // a resumed session already knows this browser's capabilities; a new one learns them from the caps below
+  if (ev.resumed) for (const n of (ev.ladder && ev.ladder.notices) || []) notice(n, "warn", n);
   renderBadges();
   ws.send(JSON.stringify({ type: "caps", ...LW.caps }));
+  // playback may have finished while we were offline, so that playback_done never arrived
+  if (ev.resumed && ev.state === "speaking" && LW.currentTurn && !tts.active())
+    send({ type: "playback_done", turn_id: LW.currentTurn });
   const q = outQueue; outQueue = [];
   q.forEach((m) => send(m));
   clearInterval(pingTimer);
@@ -436,7 +440,7 @@ function addMsg(who, text, modality) {
   el.className = "msg " + who;
   const body = document.createElement("span"); body.className = "body"; body.textContent = text;
   el.appendChild(body);
-  if (who === "user") { const m = document.createElement("div"); m.className = "meta"; m.textContent = modality === "voice" ? "🎙 voice" : "⌨ typed"; el.appendChild(m); }
+  if (who === "user") { const m = document.createElement("div"); m.className = "meta"; m.textContent = modality === "voice" ? "voice" : "typed"; el.appendChild(m); }
   $("log").insertBefore(el, $("partial"));
   scrollLog();
   return el;
@@ -695,8 +699,12 @@ async function setHandsFree(on) {
     asr.wantOn = true; try { asr.rec.stop(); } catch {} startRec();
   } else if (asr.wantOn) { asr.wantOn = false; try { asr.rec.stop(); } catch {} }
 }
-$("talk").addEventListener("pointerdown", (e) => { e.preventDefault(); pttDown(); });
-["pointerup", "pointerleave", "pointercancel"].forEach((t) => $("talk").addEventListener(t, pttUp));
+$("talk").addEventListener("pointerdown", (e) => {
+  e.preventDefault();
+  try { $("talk").setPointerCapture(e.pointerId); } catch {}   // drifting off the button keeps talking
+  pttDown();
+});
+["pointerup", "pointercancel"].forEach((t) => $("talk").addEventListener(t, pttUp));
 document.addEventListener("keydown", (e) => {
   if (e.code === "Space" && !e.repeat && document.activeElement !== $("text") && !$("talk").disabled) { e.preventDefault(); pttDown(); }
   if (e.code === "Escape" && replying()) bargeIn("button");

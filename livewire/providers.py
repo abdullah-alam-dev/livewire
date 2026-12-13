@@ -112,6 +112,7 @@ class OpenAICompatProvider:
                                      headers=headers) as resp:
                 if resp.status_code != 200:
                     raise ProviderError(f"{self.name} HTTP {resp.status_code}")
+                finished = False
                 async for data in _sse_data(resp):
                     if data == "[DONE]":
                         return
@@ -123,6 +124,9 @@ class OpenAICompatProvider:
                         piece = (choice.get("delta") or {}).get("content")
                         if piece:
                             yield piece
+                        finished = finished or bool(choice.get("finish_reason"))
+                if not finished:  # connection closed without [DONE] or a finish_reason: truncated
+                    raise ProviderError(f"{self.name} stream ended before completion")
         finally:
             if self.client is None:
                 await client.aclose()
@@ -155,6 +159,7 @@ class GeminiProvider:
                                      headers={"x-goog-api-key": self.api_key}) as resp:
                 if resp.status_code != 200:
                     raise ProviderError(f"gemini HTTP {resp.status_code}")
+                finished = False
                 async for data in _sse_data(resp):
                     try:
                         chunk = json.loads(data)
@@ -164,6 +169,9 @@ class GeminiProvider:
                         for part in (cand.get("content") or {}).get("parts") or []:
                             if part.get("text"):
                                 yield part["text"]
+                        finished = finished or bool(cand.get("finishReason"))
+                if not finished:
+                    raise ProviderError("gemini stream ended before completion")
         finally:
             if self.client is None:
                 await client.aclose()

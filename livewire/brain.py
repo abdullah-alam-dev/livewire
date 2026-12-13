@@ -129,7 +129,7 @@ class LocalBrain:
 
         if REPEAT.search(norm) and _short(norm) and ctx.last_reply:
             return BrainReply(ctx.last_reply, "repeat", ctx.last_topic, nxt)
-        if STOP.search(norm) and _short(norm, 4):
+        if STOP.search(norm) and _short(norm, 4) and topic is None:
             return done("Okay, stopping. I'm listening whenever you're ready.", "stop", None, True)
         if CLOCK.search(norm) and topic is None:
             return done(

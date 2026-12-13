@@ -42,9 +42,10 @@ def test_malformed_message_gets_error_and_socket_survives():
         assert ws.receive_json()["type"] == "pong"
 
 
-def test_handshake_must_come_first():
+@pytest.mark.parametrize("first", [{"type": "text_input", "text": "hi"}, {"type": "hello", "protocol": 99}])
+def test_handshake_must_come_first_and_match_protocol(first):
     with client() as c, c.websocket_connect("/ws") as ws:
-        ws.send_json({"type": "text_input", "text": "hi"})
+        ws.send_json(first)
         assert ws.receive_json()["code"] == "bad_handshake"
         with pytest.raises(WebSocketDisconnect):
             ws.receive_json()

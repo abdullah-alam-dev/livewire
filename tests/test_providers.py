@@ -114,13 +114,19 @@ async def test_openai_compatible_sse_parsing_and_request_shape():
     assert [m["role"] for m in seen["body"]["messages"]] == ["system", "user", "assistant", "user"]
 
 
-async def test_openai_http_error_triggers_fallback():
+async def test_openai_http_error_or_truncated_stream_triggers_fallback():
     client = httpx.AsyncClient(transport=httpx.MockTransport(lambda r: httpx.Response(503)))
     p = OpenAICompatProvider("http://x/v1", "m", client=client)
     with pytest.raises(ProviderError):
         [t async for t in p.stream("hi", Conversation())]
     out, events = await collect(ResilientBrain(p))
     assert out[0][0] == "local" and "HTTP 503" in events[0]["reason"]
+    # connection closes after one chunk, with no [DONE] and no finish_reason
+    cut = sse([json.dumps({"choices": [{"delta": {"content": "Par"}}]})])
+    p = OpenAICompatProvider("http://x/v1", "m", client=httpx.AsyncClient(
+        transport=httpx.MockTransport(lambda r: httpx.Response(200, content=cut))))
+    out, events = await collect(ResilientBrain(p))
+    assert out[0] == ("openai", "Par") and "ended before completion" in events[0]["reason"]
 
 
 async def test_gemini_sse_parsing():
@@ -128,6 +134,7 @@ async def test_gemini_sse_parsing():
         assert request.headers["x-goog-api-key"] == "g"
         assert request.url.path.endswith(":streamGenerateContent")
         body = [json.dumps({"candidates": [{"content": {"parts": [{"text": t}]}}]}) for t in ["One", " two."]]
+        body.append(json.dumps({"candidates": [{"content": {"parts": []}, "finishReason": "STOP"}]}))
         return httpx.Response(200, content=sse(body))
 
     p = GeminiProvider("g", client=httpx.AsyncClient(transport=httpx.MockTransport(handler)))
