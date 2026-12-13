@@ -163,7 +163,7 @@ def waterfall(m: dict[str, Any]) -> list[dict[str, Any]]:
         ttft = m.get("ttft_ms")
     if ttft is not None:
         segs.append({"stage": "ttft", "start": _r(t0), "end": _r(t0 + ttft)})
-        if m.get("stream_ms") is not None:
+        if m.get("stream_ms"):  # a one-token reply has no streaming phase to draw
             segs.append(
                 {"stage": "stream", "start": _r(t0 + ttft), "end": _r(t0 + ttft + m["stream_ms"])}
             )
