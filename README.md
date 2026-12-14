@@ -1,5 +1,9 @@
 <div align="center">
 
+# ⚡ LIVEWIRE
+
+### Talk to an AI. Watch every millisecond.
+
 <img src="docs/hero.svg" width="100%" alt="⚡ LIVEWIRE — Talk to an AI. Watch every millisecond.">
 
 <br>
@@ -23,6 +27,12 @@
 <img src="docs/stats.svg" width="100%" alt="first token p50 1.66 ms (local benchmark) · 800 ms budget line, every turn · 70 tests passing · 37 browser E2E checks · 42-topic local brain">
 
 <sub>\* Measured with <code>python -m livewire.bench</code>: 50 synthetic voice turns over the real WebSocket on the author's laptop (Intel Core i5-6300U, 16 GB RAM, Windows 10, Python 3.11.18), local keyword brain. This is LIVEWIRE's own overhead, not a neural LLM or a real speech engine. <a href="#how-to-read-these-numbers">How to read it.</a></sub>
+
+| ⚡ First token (p50)\* | 🎯 Budget line | ✅ Tests | 🎬 Browser E2E | 🧠 Local brain |
+|:---:|:---:|:---:|:---:|:---:|
+| **1.66 ms** | **800 ms**, every turn judged | **70 passing** | **37 checks** | **42 topics**, honest "I don't know" |
+
+<sub>Full reply p50 **8.49 ms** · streaming **5,308 tok/s** · barge-in interruption · graceful-degradation ladder · no API key, ever.</sub>
 
 <br><br>
 
