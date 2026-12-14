@@ -56,7 +56,12 @@ def boot(page: Page, url: str) -> float:
     t0 = time.time()
     page.goto(url)
     page.wait_for_selector("#lw-boot li[data-k=engine].run, #lw-boot li[data-k=engine].ok", timeout=15000)
-    page.wait_for_function("window.LW_ENGINE && LW.link === 'connected'", timeout=BOOT_TIMEOUT)
+    try:
+        page.wait_for_function("window.LW_ENGINE && LW.link === 'connected'", timeout=BOOT_TIMEOUT)
+    except Exception:
+        print("  boot did not finish; loader says:", page.evaluate(
+            "(document.getElementById('lw-boot') || {}).innerText"), "| problems:", PROBLEMS[:5])
+        raise
     page.wait_for_selector("#lw-boot", state="detached", timeout=5000)
     return time.time() - t0
 

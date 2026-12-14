@@ -42,7 +42,7 @@ jobs:
           python-version: "3.11"
       - run: pip install -r requirements-dev.txt
       - run: google-chrome --version
-      - name: server build in Chrome (37 checks)
+      - name: server build in Chrome (36 checks; 37 locally with --screenshot)
         run: python scripts/e2e_browser.py
       - name: static build in Chrome via Pyodide (14 checks)
         run: |

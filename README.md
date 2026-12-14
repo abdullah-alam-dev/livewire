@@ -234,7 +234,7 @@ CI (`.github/workflows/ci.yml`) runs on every push to `master`. It runs pytest a
 | Safari | ⚠️ exposes `webkitSpeechRecognition` | ✅ | **not tested** |
 | Any browser without the Speech API | ❌ | ❌ | typed in, text out: fully working floor |
 
-**What was actually verified:** headless Google Chrome 158 on Windows 10 with simulated speech engines, plus Chrome's real microphone permission flow (fake capture device, and a denied context). **A live spoken conversation with real Google recognition and real synthesis was not exercised in this build environment.** The code paths are the ones the simulated engines drive, but real-engine latency, accuracy and quirks are for you to observe in the HUD.
+**What was actually verified:** headless Google Chrome 158 on Windows 10 and Google Chrome on GitHub's Ubuntu runners (CI), all with simulated speech engines. That covers the server build, the static build served locally, and the live site at the URL above (`scripts/e2e_static.py --url ...`, 14/14). Chrome's real microphone permission flow was also exercised (fake capture device, and a denied context). **A live spoken conversation with real Google recognition and real synthesis was not exercised in these automated runs.** The code paths are the ones the simulated engines drive, but real-engine latency, accuracy and quirks are for you to observe in the HUD. The live demo's first load downloads Python from jsDelivr: about 30 s on the build laptop's connection, sometimes much slower on a cold CDN. The loader shows each step and offers Retry if a step fails or takes longer than 90 s.
 
 ## Limitations
 
