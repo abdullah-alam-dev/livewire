@@ -1,0 +1,26 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="560" height="96" viewBox="0 0 560 96" role="img" aria-label="Talk to it live in your browser">
+  <defs>
+    <linearGradient id="neon" gradientUnits="userSpaceOnUse" x1="0" y1="0" x2="1200" y2="0" spreadMethod="repeat">
+      <stop offset="0" stop-color="#22d3ee"/><stop offset=".33" stop-color="#a78bfa"/>
+      <stop offset=".66" stop-color="#f472b6"/><stop offset="1" stop-color="#22d3ee"/>
+      <animate attributeName="x1" values="0;1200" dur="7s" repeatCount="indefinite"/>
+      <animate attributeName="x2" values="1200;2400" dur="7s" repeatCount="indefinite"/>
+    </linearGradient>
+    <filter id="glow" x="-20%" y="-50%" width="140%" height="200%">
+      <feGaussianBlur stdDeviation="5" result="b"/>
+      <feMerge><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge>
+    </filter>
+    <filter id="bloom" x="-30%" y="-80%" width="160%" height="260%"><feGaussianBlur stdDeviation="18"/></filter>
+    <pattern id="grid" width="40" height="40" patternUnits="userSpaceOnUse">
+      <path d="M40 0H0V40" fill="none" stroke="#22d3ee" stroke-opacity=".07"/>
+    </pattern></defs>
+  <style>.halo{animation:breathe 2.4s ease-in-out infinite}@keyframes breathe{0%,100%{opacity:.35}50%{opacity:1}}
+    .ring{transform-origin:62px 48px;animation:ping 2.4s ease-out infinite}@keyframes ping{0%{transform:scale(1);opacity:.9}100%{transform:scale(1.9);opacity:0}}@media (prefers-reduced-motion: reduce){*{animation:none!important}}</style>
+  <rect class="halo" x="6" y="6" width="548" height="84" rx="42.0" fill="none" stroke="url(#neon)" stroke-width="4" filter="url(#glow)"/>
+  <rect x="6" y="6" width="548" height="84" rx="42.0" fill="#0b1220" stroke="url(#neon)" stroke-width="2"/>
+  <circle class="ring" cx="62" cy="48" r="24" fill="none" stroke="#22d3ee" stroke-width="2"/>
+  <circle cx="62" cy="48" r="24" fill="url(#neon)"/>
+  <polygon points="55,37 55,59 73,48" fill="#060a13"/>
+  <text x="104" y="45" font-family="'Segoe UI', 'Inter', 'Helvetica Neue', Arial, sans-serif" font-size="25" font-weight="800" letter-spacing="1" fill="#ffffff">TALK TO IT LIVE</text>
+  <text x="104" y="70" font-family="'JetBrains Mono', 'Cascadia Code', 'SFMono-Regular', Consolas, 'DejaVu Sans Mono', monospace" font-size="13.5" fill="#94a3b8">in your browser · Chrome / Edge · no API key</text>
+</svg>

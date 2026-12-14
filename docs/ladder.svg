@@ -1,0 +1,65 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="430" viewBox="0 0 1200 430" role="img" aria-label="Degradation ladder: voice in and speech out, typed in, text out, local brain, reconnect and resume; the floor is typed in, text out, local brain">
+  <defs>
+    <linearGradient id="neon" gradientUnits="userSpaceOnUse" x1="0" y1="0" x2="1200" y2="0" spreadMethod="repeat">
+      <stop offset="0" stop-color="#22d3ee"/><stop offset=".33" stop-color="#a78bfa"/>
+      <stop offset=".66" stop-color="#f472b6"/><stop offset="1" stop-color="#22d3ee"/>
+      <animate attributeName="x1" values="0;1200" dur="7s" repeatCount="indefinite"/>
+      <animate attributeName="x2" values="1200;2400" dur="7s" repeatCount="indefinite"/>
+    </linearGradient>
+    <filter id="glow" x="-20%" y="-50%" width="140%" height="200%">
+      <feGaussianBlur stdDeviation="5" result="b"/>
+      <feMerge><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge>
+    </filter>
+    <filter id="bloom" x="-30%" y="-80%" width="160%" height="260%"><feGaussianBlur stdDeviation="18"/></filter>
+    <pattern id="grid" width="40" height="40" patternUnits="userSpaceOnUse">
+      <path d="M40 0H0V40" fill="none" stroke="#22d3ee" stroke-opacity=".07"/>
+    </pattern></defs>
+  <rect width="1200" height="430" rx="18" fill="#060a13"/><rect width="1200" height="430" rx="18" fill="url(#grid)"/><rect x=".5" y=".5" width="1199" height="429" rx="18" fill="none" stroke="url(#neon)" stroke-opacity=".55"/>
+  <text x="32" y="38" font-family="'JetBrains Mono', 'Cascadia Code', 'SFMono-Regular', Consolas, 'DejaVu Sans Mono', monospace" font-size="13" letter-spacing="3" fill="#64748b">GRACEFUL-DEGRADATION LADDER · WHEN SOMETHING BREAKS, IT STEPS DOWN, NEVER OFF</text>
+  <g>
+    <rect x="40" y="62" width="780" height="44" rx="10" fill="#0b1220" stroke="#34d399" stroke-opacity=".3"/>
+    <rect x="40" y="62" width="780" height="44" rx="10" fill="#34d399" fill-opacity=".10" stroke="#34d399" stroke-width="2" filter="url(#glow)" opacity="0">
+      <animate attributeName="opacity" values="0;0;1;.15;.15" keyTimes="0;0.050;0.080;0.200;1" dur="10.0s" repeatCount="indefinite"/>
+    </rect>
+    <text x="60" y="90" font-family="'JetBrains Mono', 'Cascadia Code', 'SFMono-Regular', Consolas, 'DejaVu Sans Mono', monospace" font-size="15" font-weight="700" fill="#34d399">1</text>
+    <text x="88" y="90" font-family="'JetBrains Mono', 'Cascadia Code', 'SFMono-Regular', Consolas, 'DejaVu Sans Mono', monospace" font-size="15" font-weight="700" letter-spacing="1.5" fill="#e2e8f0">VOICE IN · SPEECH OUT</text>
+    <text x="802" y="90" text-anchor="end" font-family="'Segoe UI', 'Inter', 'Helvetica Neue', Arial, sans-serif" font-size="14" fill="#94a3b8">mic + recognition + synthesis: the full experience</text>
+  </g><g>
+    <rect x="125" y="118" width="780" height="44" rx="10" fill="#0b1220" stroke="#22d3ee" stroke-opacity=".3"/>
+    <rect x="125" y="118" width="780" height="44" rx="10" fill="#22d3ee" fill-opacity=".10" stroke="#22d3ee" stroke-width="2" filter="url(#glow)" opacity="0">
+      <animate attributeName="opacity" values="0;0;1;.15;.15" keyTimes="0;0.200;0.230;0.350;1" dur="10.0s" repeatCount="indefinite"/>
+    </rect>
+    <text x="145" y="146" font-family="'JetBrains Mono', 'Cascadia Code', 'SFMono-Regular', Consolas, 'DejaVu Sans Mono', monospace" font-size="15" font-weight="700" fill="#22d3ee">2</text>
+    <text x="173" y="146" font-family="'JetBrains Mono', 'Cascadia Code', 'SFMono-Regular', Consolas, 'DejaVu Sans Mono', monospace" font-size="15" font-weight="700" letter-spacing="1.5" fill="#e2e8f0">TYPED IN</text>
+    <text x="887" y="146" text-anchor="end" font-family="'Segoe UI', 'Inter', 'Helvetica Neue', Arial, sans-serif" font-size="14" fill="#94a3b8">mic denied, no mic, or recognition failing</text>
+  </g><g>
+    <rect x="210" y="174" width="780" height="44" rx="10" fill="#0b1220" stroke="#a78bfa" stroke-opacity=".3"/>
+    <rect x="210" y="174" width="780" height="44" rx="10" fill="#a78bfa" fill-opacity=".10" stroke="#a78bfa" stroke-width="2" filter="url(#glow)" opacity="0">
+      <animate attributeName="opacity" values="0;0;1;.15;.15" keyTimes="0;0.350;0.380;0.500;1" dur="10.0s" repeatCount="indefinite"/>
+    </rect>
+    <text x="230" y="202" font-family="'JetBrains Mono', 'Cascadia Code', 'SFMono-Regular', Consolas, 'DejaVu Sans Mono', monospace" font-size="15" font-weight="700" fill="#a78bfa">3</text>
+    <text x="258" y="202" font-family="'JetBrains Mono', 'Cascadia Code', 'SFMono-Regular', Consolas, 'DejaVu Sans Mono', monospace" font-size="15" font-weight="700" letter-spacing="1.5" fill="#e2e8f0">TEXT OUT</text>
+    <text x="972" y="202" text-anchor="end" font-family="'Segoe UI', 'Inter', 'Helvetica Neue', Arial, sans-serif" font-size="14" fill="#94a3b8">no speechSynthesis, or TTS errors / silent for 3 s</text>
+  </g><g>
+    <rect x="295" y="230" width="780" height="44" rx="10" fill="#0b1220" stroke="#fbbf24" stroke-opacity=".3"/>
+    <rect x="295" y="230" width="780" height="44" rx="10" fill="#fbbf24" fill-opacity=".10" stroke="#fbbf24" stroke-width="2" filter="url(#glow)" opacity="0">
+      <animate attributeName="opacity" values="0;0;1;.15;.15" keyTimes="0;0.500;0.530;0.650;1" dur="10.0s" repeatCount="indefinite"/>
+    </rect>
+    <text x="315" y="258" font-family="'JetBrains Mono', 'Cascadia Code', 'SFMono-Regular', Consolas, 'DejaVu Sans Mono', monospace" font-size="15" font-weight="700" fill="#fbbf24">4</text>
+    <text x="343" y="258" font-family="'JetBrains Mono', 'Cascadia Code', 'SFMono-Regular', Consolas, 'DejaVu Sans Mono', monospace" font-size="15" font-weight="700" letter-spacing="1.5" fill="#e2e8f0">LOCAL BRAIN</text>
+    <text x="1057" y="258" text-anchor="end" font-family="'Segoe UI', 'Inter', 'Helvetica Neue', Arial, sans-serif" font-size="14" fill="#94a3b8">provider error, timeout, stall or truncated stream</text>
+  </g><g>
+    <rect x="380" y="286" width="780" height="44" rx="10" fill="#0b1220" stroke="#f472b6" stroke-opacity=".3"/>
+    <rect x="380" y="286" width="780" height="44" rx="10" fill="#f472b6" fill-opacity=".10" stroke="#f472b6" stroke-width="2" filter="url(#glow)" opacity="0">
+      <animate attributeName="opacity" values="0;0;1;.15;.15" keyTimes="0;0.650;0.680;0.800;1" dur="10.0s" repeatCount="indefinite"/>
+    </rect>
+    <text x="400" y="314" font-family="'JetBrains Mono', 'Cascadia Code', 'SFMono-Regular', Consolas, 'DejaVu Sans Mono', monospace" font-size="15" font-weight="700" fill="#f472b6">5</text>
+    <text x="428" y="314" font-family="'JetBrains Mono', 'Cascadia Code', 'SFMono-Regular', Consolas, 'DejaVu Sans Mono', monospace" font-size="15" font-weight="700" letter-spacing="1.5" fill="#e2e8f0">RECONNECT + RESUME</text>
+    <text x="1142" y="314" text-anchor="end" font-family="'Segoe UI', 'Inter', 'Helvetica Neue', Arial, sans-serif" font-size="14" fill="#94a3b8">socket dropped: same session, missed events replayed</text>
+  </g>
+  <rect x="40" y="352" width="1120" height="52" rx="12" fill="#0b1220" stroke="url(#neon)" stroke-width="2"/>
+  <rect x="40" y="352" width="1120" height="52" rx="12" fill="none" stroke="url(#neon)" stroke-width="3" filter="url(#glow)" opacity=".2">
+    <animate attributeName="opacity" values=".2;.2;1;.4;.2" keyTimes="0;0.780;0.800;0.900;1" dur="10.0s" repeatCount="indefinite"/>
+  </rect>
+  <text x="600" y="384" text-anchor="middle" font-family="'JetBrains Mono', 'Cascadia Code', 'SFMono-Regular', Consolas, 'DejaVu Sans Mono', monospace" font-size="16" font-weight="700" letter-spacing="2" fill="url(#neon)">FLOOR: TYPED IN · TEXT OUT · LOCAL BRAIN  →  THE CONVERSATION NEVER DEAD-ENDS</text>
+</svg>

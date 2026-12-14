@@ -1,0 +1,83 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="290" viewBox="0 0 1200 290" role="img" aria-label="One turn: listening, thinking, speaking, interrupted by barge-in, back to listening">
+  <defs>
+    <linearGradient id="neon" gradientUnits="userSpaceOnUse" x1="0" y1="0" x2="1200" y2="0" spreadMethod="repeat">
+      <stop offset="0" stop-color="#22d3ee"/><stop offset=".33" stop-color="#a78bfa"/>
+      <stop offset=".66" stop-color="#f472b6"/><stop offset="1" stop-color="#22d3ee"/>
+      <animate attributeName="x1" values="0;1200" dur="7s" repeatCount="indefinite"/>
+      <animate attributeName="x2" values="1200;2400" dur="7s" repeatCount="indefinite"/>
+    </linearGradient>
+    <filter id="glow" x="-20%" y="-50%" width="140%" height="200%">
+      <feGaussianBlur stdDeviation="5" result="b"/>
+      <feMerge><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge>
+    </filter>
+    <filter id="bloom" x="-30%" y="-80%" width="160%" height="260%"><feGaussianBlur stdDeviation="18"/></filter>
+    <pattern id="grid" width="40" height="40" patternUnits="userSpaceOnUse">
+      <path d="M40 0H0V40" fill="none" stroke="#22d3ee" stroke-opacity=".07"/>
+    </pattern></defs>
+  <style>.flow{stroke-dasharray:6 10;animation:flow 1s linear infinite}@keyframes flow{to{stroke-dashoffset:-16}}@media (prefers-reduced-motion: reduce){*{animation:none!important}}</style>
+  <rect width="1200" height="290" rx="18" fill="#060a13"/><rect width="1200" height="290" rx="18" fill="url(#grid)"/><rect x=".5" y=".5" width="1199" height="289" rx="18" fill="none" stroke="url(#neon)" stroke-opacity=".55"/>
+  <text x="32" y="38" font-family="'JetBrains Mono', 'Cascadia Code', 'SFMono-Regular', Consolas, 'DejaVu Sans Mono', monospace" font-size="13" letter-spacing="3" fill="#64748b">ONE TURN · LIVE STATE MACHINE</text>
+  <path d="M120 150 L1080 150" stroke="#1e293b" stroke-width="4"/>
+  <path class="flow" d="M120 150 L1080 150" stroke="url(#neon)" stroke-width="2" stroke-opacity=".6"/>
+  <g>
+    <circle cx="120" cy="150" r="30" fill="#0b1220" stroke="#22d3ee" stroke-opacity=".35" stroke-width="2"/>
+    <circle cx="120" cy="150" r="30" fill="none" stroke="#22d3ee" stroke-width="3" filter="url(#glow)" opacity="0">
+      <animate attributeName="opacity" values="0;0;1;.25;0" keyTimes="0;0.039;0.040;0.160;1" dur="10.0s" repeatCount="indefinite"/>
+      <animate attributeName="r" values="30;30;30;44;30" keyTimes="0;0.039;0.040;0.160;1" dur="10.0s" repeatCount="indefinite"/>
+    </circle>
+    <circle cx="120" cy="150" r="9" fill="#22d3ee" opacity=".35">
+      <animate attributeName="opacity" values=".35;.35;1;.6;.35" keyTimes="0;0.039;0.040;0.160;1" dur="10.0s" repeatCount="indefinite"/>
+    </circle>
+    <text x="120" y="212" text-anchor="middle" font-family="'JetBrains Mono', 'Cascadia Code', 'SFMono-Regular', Consolas, 'DejaVu Sans Mono', monospace" font-size="15" font-weight="700" letter-spacing="2" fill="#22d3ee">LISTENING</text>
+    <text x="120" y="234" text-anchor="middle" font-family="'Segoe UI', 'Inter', 'Helvetica Neue', Arial, sans-serif" font-size="14" fill="#94a3b8">you speak</text>
+  </g><g>
+    <circle cx="360" cy="150" r="30" fill="#0b1220" stroke="#a78bfa" stroke-opacity=".35" stroke-width="2"/>
+    <circle cx="360" cy="150" r="30" fill="none" stroke="#a78bfa" stroke-width="3" filter="url(#glow)" opacity="0">
+      <animate attributeName="opacity" values="0;0;1;.25;0" keyTimes="0;0.239;0.240;0.360;1" dur="10.0s" repeatCount="indefinite"/>
+      <animate attributeName="r" values="30;30;30;44;30" keyTimes="0;0.239;0.240;0.360;1" dur="10.0s" repeatCount="indefinite"/>
+    </circle>
+    <circle cx="360" cy="150" r="9" fill="#a78bfa" opacity=".35">
+      <animate attributeName="opacity" values=".35;.35;1;.6;.35" keyTimes="0;0.239;0.240;0.360;1" dur="10.0s" repeatCount="indefinite"/>
+    </circle>
+    <text x="360" y="212" text-anchor="middle" font-family="'JetBrains Mono', 'Cascadia Code', 'SFMono-Regular', Consolas, 'DejaVu Sans Mono', monospace" font-size="15" font-weight="700" letter-spacing="2" fill="#a78bfa">THINKING</text>
+    <text x="360" y="234" text-anchor="middle" font-family="'Segoe UI', 'Inter', 'Helvetica Neue', Arial, sans-serif" font-size="14" fill="#94a3b8">final transcript</text>
+  </g><text x="240.0" y="128" text-anchor="middle" font-family="'JetBrains Mono', 'Cascadia Code', 'SFMono-Regular', Consolas, 'DejaVu Sans Mono', monospace" font-size="12.5" fill="#64748b">asr_partial · asr_final</text><g>
+    <circle cx="600" cy="150" r="30" fill="#0b1220" stroke="#34d399" stroke-opacity=".35" stroke-width="2"/>
+    <circle cx="600" cy="150" r="30" fill="none" stroke="#34d399" stroke-width="3" filter="url(#glow)" opacity="0">
+      <animate attributeName="opacity" values="0;0;1;.25;0" keyTimes="0;0.459;0.460;0.580;1" dur="10.0s" repeatCount="indefinite"/>
+      <animate attributeName="r" values="30;30;30;44;30" keyTimes="0;0.459;0.460;0.580;1" dur="10.0s" repeatCount="indefinite"/>
+    </circle>
+    <circle cx="600" cy="150" r="9" fill="#34d399" opacity=".35">
+      <animate attributeName="opacity" values=".35;.35;1;.6;.35" keyTimes="0;0.459;0.460;0.580;1" dur="10.0s" repeatCount="indefinite"/>
+    </circle>
+    <text x="600" y="212" text-anchor="middle" font-family="'JetBrains Mono', 'Cascadia Code', 'SFMono-Regular', Consolas, 'DejaVu Sans Mono', monospace" font-size="15" font-weight="700" letter-spacing="2" fill="#34d399">SPEAKING</text>
+    <text x="600" y="234" text-anchor="middle" font-family="'Segoe UI', 'Inter', 'Helvetica Neue', Arial, sans-serif" font-size="14" fill="#94a3b8">sentence 1 speaks</text>
+  </g><text x="480.0" y="128" text-anchor="middle" font-family="'JetBrains Mono', 'Cascadia Code', 'SFMono-Regular', Consolas, 'DejaVu Sans Mono', monospace" font-size="12.5" fill="#64748b">token · token · sentence</text><g>
+    <circle cx="840" cy="150" r="30" fill="#0b1220" stroke="#f472b6" stroke-opacity=".35" stroke-width="2"/>
+    <circle cx="840" cy="150" r="30" fill="none" stroke="#f472b6" stroke-width="3" filter="url(#glow)" opacity="0">
+      <animate attributeName="opacity" values="0;0;1;.25;0" keyTimes="0;0.679;0.680;0.800;1" dur="10.0s" repeatCount="indefinite"/>
+      <animate attributeName="r" values="30;30;30;44;30" keyTimes="0;0.679;0.680;0.800;1" dur="10.0s" repeatCount="indefinite"/>
+    </circle>
+    <circle cx="840" cy="150" r="9" fill="#f472b6" opacity=".35">
+      <animate attributeName="opacity" values=".35;.35;1;.6;.35" keyTimes="0;0.679;0.680;0.800;1" dur="10.0s" repeatCount="indefinite"/>
+    </circle>
+    <text x="840" y="212" text-anchor="middle" font-family="'JetBrains Mono', 'Cascadia Code', 'SFMono-Regular', Consolas, 'DejaVu Sans Mono', monospace" font-size="15" font-weight="700" letter-spacing="2" fill="#f472b6">INTERRUPTED</text>
+    <text x="840" y="234" text-anchor="middle" font-family="'Segoe UI', 'Inter', 'Helvetica Neue', Arial, sans-serif" font-size="14" fill="#94a3b8">you talk over it</text>
+  </g><text x="720.0" y="128" text-anchor="middle" font-family="'JetBrains Mono', 'Cascadia Code', 'SFMono-Regular', Consolas, 'DejaVu Sans Mono', monospace" font-size="12.5" fill="#64748b">barge_in</text><g>
+    <circle cx="1080" cy="150" r="30" fill="#0b1220" stroke="#22d3ee" stroke-opacity=".35" stroke-width="2"/>
+    <circle cx="1080" cy="150" r="30" fill="none" stroke="#22d3ee" stroke-width="3" filter="url(#glow)" opacity="0">
+      <animate attributeName="opacity" values="0;0;1;.25;0" keyTimes="0;0.879;0.880;1.000;1" dur="10.0s" repeatCount="indefinite"/>
+      <animate attributeName="r" values="30;30;30;44;30" keyTimes="0;0.879;0.880;1.000;1" dur="10.0s" repeatCount="indefinite"/>
+    </circle>
+    <circle cx="1080" cy="150" r="9" fill="#22d3ee" opacity=".35">
+      <animate attributeName="opacity" values=".35;.35;1;.6;.35" keyTimes="0;0.879;0.880;1.000;1" dur="10.0s" repeatCount="indefinite"/>
+    </circle>
+    <text x="1080" y="212" text-anchor="middle" font-family="'JetBrains Mono', 'Cascadia Code', 'SFMono-Regular', Consolas, 'DejaVu Sans Mono', monospace" font-size="15" font-weight="700" letter-spacing="2" fill="#22d3ee">LISTENING</text>
+    <text x="1080" y="234" text-anchor="middle" font-family="'Segoe UI', 'Inter', 'Helvetica Neue', Arial, sans-serif" font-size="14" fill="#94a3b8">back to you</text>
+  </g><text x="960.0" y="128" text-anchor="middle" font-family="'JetBrains Mono', 'Cascadia Code', 'SFMono-Regular', Consolas, 'DejaVu Sans Mono', monospace" font-size="12.5" fill="#64748b">audio + stream cancelled</text><g opacity="0"><polygon class="" points="846.8,42.0 825.2,65.2 840.4,65.2 835.6,82.0 858.8,57.2 842.8,57.2" fill="url(#neon)" filter="url(#glow)"/>
+    <animate attributeName="opacity" values="0;0;1;1;0;0" keyTimes="0;0.650;0.670;0.780;0.840;1" dur="10.0s" repeatCount="indefinite"/></g>
+  <circle r="8" fill="#fff" filter="url(#glow)">
+    <animate attributeName="cx" values="120;120;360;600;840;1080;1080" keyTimes="0;0.04;0.24;0.46;0.68;0.88;1" dur="10.0s" repeatCount="indefinite"/>
+    <animate attributeName="cy" values="150;150" dur="10.0s" repeatCount="indefinite"/>
+  </circle>
+</svg>

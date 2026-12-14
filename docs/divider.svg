@@ -1,0 +1,20 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="40" viewBox="0 0 1200 40" role="img" aria-label="">
+  <defs>
+    <linearGradient id="neon" gradientUnits="userSpaceOnUse" x1="0" y1="0" x2="1200" y2="0" spreadMethod="repeat">
+      <stop offset="0" stop-color="#22d3ee"/><stop offset=".33" stop-color="#a78bfa"/>
+      <stop offset=".66" stop-color="#f472b6"/><stop offset="1" stop-color="#22d3ee"/>
+      <animate attributeName="x1" values="0;1200" dur="7s" repeatCount="indefinite"/>
+      <animate attributeName="x2" values="1200;2400" dur="7s" repeatCount="indefinite"/>
+    </linearGradient>
+    <filter id="glow" x="-20%" y="-50%" width="140%" height="200%">
+      <feGaussianBlur stdDeviation="5" result="b"/>
+      <feMerge><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge>
+    </filter>
+    <filter id="bloom" x="-30%" y="-80%" width="160%" height="260%"><feGaussianBlur stdDeviation="18"/></filter>
+    <pattern id="grid" width="40" height="40" patternUnits="userSpaceOnUse">
+      <path d="M40 0H0V40" fill="none" stroke="#22d3ee" stroke-opacity=".07"/>
+    </pattern></defs>
+  <style>.p{stroke-dasharray:90 910;animation:run 3.2s linear infinite}@keyframes run{from{stroke-dashoffset:1000}to{stroke-dashoffset:0}}@media (prefers-reduced-motion: reduce){*{animation:none!important}}</style>
+  <path d="M0 20 L85 20 L91 12 L97 30 L103 4 L109 34 L115 20 L222 20 L228 12 L234 30 L240 4 L246 34 L252 20 L356 20 L362 12 L368 30 L374 4 L380 34 L386 20 L464 20 L470 12 L476 30 L482 4 L488 34 L494 20 L587 20 L593 12 L599 30 L605 4 L611 34 L617 20 L745 20 L751 12 L757 30 L763 4 L769 34 L775 20 L883 20 L889 12 L895 30 L901 4 L907 34 L913 20 L1013 20 L1019 12 L1025 30 L1031 4 L1037 34 L1043 20 L1153 20 L1159 12 L1165 30 L1171 4 L1177 34 L1183 20 L1200 20" fill="none" stroke="#1e293b" stroke-width="1.5"/>
+  <path class="p" d="M0 20 L85 20 L91 12 L97 30 L103 4 L109 34 L115 20 L222 20 L228 12 L234 30 L240 4 L246 34 L252 20 L356 20 L362 12 L368 30 L374 4 L380 34 L386 20 L464 20 L470 12 L476 30 L482 4 L488 34 L494 20 L587 20 L593 12 L599 30 L605 4 L611 34 L617 20 L745 20 L751 12 L757 30 L763 4 L769 34 L775 20 L883 20 L889 12 L895 30 L901 4 L907 34 L913 20 L1013 20 L1019 12 L1025 30 L1031 4 L1037 34 L1043 20 L1153 20 L1159 12 L1165 30 L1171 4 L1177 34 L1183 20 L1200 20" pathLength="1000" fill="none" stroke="url(#neon)" stroke-width="2.5" stroke-linecap="round" filter="url(#glow)"/>
+</svg>
