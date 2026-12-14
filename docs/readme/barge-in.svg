@@ -1,0 +1,45 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="370" viewBox="0 0 1200 370" role="img" aria-label="Animated barge-in: LIVEWIRE is speaking, you interrupt mid-sentence, it stops instantly and goes back to listening.">
+<defs>
+<linearGradient id="neon" x1="0" x2="1"><stop offset="0" stop-color="#22d3ee"/><stop offset=".55" stop-color="#a78bfa"/><stop offset="1" stop-color="#34d399"/></linearGradient>
+<radialGradient id="halo" cx="78%" cy="50%" r="55%"><stop offset="0" stop-color="#34d399" stop-opacity=".22"/><stop offset="1" stop-color="#34d399" stop-opacity="0"/></radialGradient>
+<pattern id="grid" width="40" height="40" patternUnits="userSpaceOnUse"><path d="M40 0H0V40" fill="none" stroke="#22d3ee" stroke-opacity=".07"/></pattern>
+<clipPath id="frame"><rect width="1200" height="370" rx="18"/></clipPath>
+</defs>
+<style>
+text{font-family='Segoe UI',system-ui,-apple-system,Helvetica,Arial,sans-serif}
+.speak{transform-box:fill-box;transform-origin:center;animation:speak 6s ease-in-out infinite}
+@keyframes speak{0%{transform:scaleY(.35);opacity:1}10%{transform:scaleY(1)}20%{transform:scaleY(.5)}30%{transform:scaleY(.95)}40%{transform:scaleY(.6)}47%{transform:scaleY(.9);opacity:1}52%,100%{transform:scaleY(.06);opacity:.35}}
+.ring{transform-box:fill-box;transform-origin:center;opacity:0}
+.r0{animation:ring0 6s ease-out infinite} .r1{animation:ring1 6s ease-out infinite} .r2{animation:ring2 6s ease-out infinite}
+@keyframes ring0{0%,52%{transform:scale(.45);opacity:0}58%{opacity:.95}82%,100%{transform:scale(2.1);opacity:0}}
+@keyframes ring1{0%,62%{transform:scale(.45);opacity:0}68%{opacity:.8}92%,100%{transform:scale(2.1);opacity:0}}
+@keyframes ring2{0%,72%{transform:scale(.45);opacity:0}78%{opacity:.65}98%,100%{transform:scale(2);opacity:0}}
+.mic{animation:mic 6s ease-in-out infinite}
+@keyframes mic{0%,50%{opacity:.25}58%,100%{opacity:1}}
+.pop{transform-box:fill-box;transform-origin:center;animation:pop 6s ease-in-out infinite}
+@keyframes pop{0%,47%{transform:scale(.6);opacity:0}53%{transform:scale(1.18);opacity:1}58%,88%{transform:scale(1);opacity:1}96%,100%{opacity:0}}
+.lblS{animation:ls 6s ease-in-out infinite} @keyframes ls{0%,47%{opacity:1}54%,100%{opacity:.3}}
+.lblL{animation:ll 6s ease-in-out infinite} @keyframes ll{0%,52%{opacity:.3}60%,100%{opacity:1}}
+.flash{animation:fl 6s ease-in-out infinite} @keyframes fl{0%,49%{opacity:0}52%{opacity:.5}58%,100%{opacity:0}}
+.arrow{stroke-dasharray:8 8;animation:dash 1s linear infinite} @keyframes dash{to{stroke-dashoffset:-16}}
+@media (prefers-reduced-motion:reduce){*{animation:none!important}}
+</style>
+<g clip-path="url(#frame)">
+<rect width="1200" height="370" fill="#060a13"/><rect width="1200" height="370" fill="url(#grid)"/><rect width="1200" height="370" fill="url(#halo)"/>
+<rect class="flash" width="1200" height="370" fill="#f472b6"/>
+<text x="600" y="52" text-anchor="middle" fill="url(#neon)" font-size="32" font-weight="800">Interrupt it mid-sentence. It stops. It listens.</text>
+<text class="lblS" x="330" y="98" text-anchor="middle" fill="#e2e8f0" font-size="17" font-weight="800" letter-spacing="3">🔊 SPEAKING</text>
+<rect class="speak" x="90" y="162" width="10" height="47" rx="5" fill="#22d3ee"/><rect class="speak" x="109" y="140" width="10" height="90" rx="5" fill="#a78bfa"/><rect class="speak" x="128" y="153" width="10" height="64" rx="5" fill="#f472b6"/><rect class="speak" x="147" y="166" width="10" height="38" rx="5" fill="#22d3ee"/><rect class="speak" x="166" y="131" width="10" height="107" rx="5" fill="#a78bfa"/><rect class="speak" x="185" y="144" width="10" height="81" rx="5" fill="#f472b6"/><rect class="speak" x="204" y="157" width="10" height="56" rx="5" fill="#22d3ee"/><rect class="speak" x="223" y="166" width="10" height="38" rx="5" fill="#a78bfa"/><rect class="speak" x="242" y="136" width="10" height="98" rx="5" fill="#f472b6"/><rect class="speak" x="261" y="149" width="10" height="73" rx="5" fill="#22d3ee"/><rect class="speak" x="280" y="162" width="10" height="47" rx="5" fill="#a78bfa"/><rect class="speak" x="299" y="162" width="10" height="47" rx="5" fill="#f472b6"/><rect class="speak" x="318" y="140" width="10" height="90" rx="5" fill="#22d3ee"/><rect class="speak" x="337" y="153" width="10" height="64" rx="5" fill="#a78bfa"/><rect class="speak" x="356" y="166" width="10" height="38" rx="5" fill="#f472b6"/><rect class="speak" x="375" y="131" width="10" height="107" rx="5" fill="#22d3ee"/><rect class="speak" x="394" y="144" width="10" height="81" rx="5" fill="#a78bfa"/><rect class="speak" x="413" y="157" width="10" height="56" rx="5" fill="#f472b6"/><rect class="speak" x="432" y="166" width="10" height="38" rx="5" fill="#22d3ee"/><rect class="speak" x="451" y="136" width="10" height="98" rx="5" fill="#a78bfa"/><rect class="speak" x="470" y="149" width="10" height="73" rx="5" fill="#f472b6"/><rect class="speak" x="489" y="162" width="10" height="47" rx="5" fill="#22d3ee"/><rect class="speak" x="508" y="162" width="10" height="47" rx="5" fill="#a78bfa"/><rect class="speak" x="527" y="140" width="10" height="90" rx="5" fill="#f472b6"/><rect class="speak" x="546" y="153" width="10" height="64" rx="5" fill="#22d3ee"/><rect class="speak" x="565" y="166" width="10" height="38" rx="5" fill="#a78bfa"/>
+<line x1="80" y1="185" x2="590" y2="185" stroke="#334155" stroke-width="1.5"/>
+<path class="arrow" d="M615 185 H735" stroke="#f472b6" stroke-width="3.5" fill="none" marker-end="url(#ah)"/>
+<defs><marker id="ah" markerWidth="10" markerHeight="10" refX="7" refY="3" orient="auto"><path d="M0 0 L8 3 L0 6 Z" fill="#f472b6"/></marker></defs>
+<g class="pop"><rect x="598" y="118" width="154" height="42" rx="21" fill="#f472b6"/><text x="675" y="146" text-anchor="middle" fill="#0b0f1a" font-size="17" font-weight="900" letter-spacing="1">✋ BARGE-IN</text></g>
+<text class="lblL" x="935" y="98" text-anchor="middle" fill="#a7f3d0" font-size="17" font-weight="800" letter-spacing="3">🎙 LISTENING</text>
+<circle class="ring r0" cx="935" cy="185" r="52" fill="none" stroke="#34d399" stroke-width="3"/><circle class="ring r1" cx="935" cy="185" r="52" fill="none" stroke="#34d399" stroke-width="3"/><circle class="ring r2" cx="935" cy="185" r="52" fill="none" stroke="#34d399" stroke-width="3"/>
+<circle cx="935" cy="185" r="52" fill="#0b1f1a" stroke="#34d399" stroke-width="2"/>
+<text class="mic" x="935" y="203" text-anchor="middle" font-size="46">🎙</text>
+<text x="600" y="322" text-anchor="middle" fill="#94a3b8" font-size="16">Talk over it · press TALK · hit Esc · just type — audio cancels locally, generation cancels on the server.</text>
+<text x="600" y="348" text-anchor="middle" fill="#64748b" font-size="13">state machine: speaking → interrupted → listening, recorded with where it happened</text>
+</g>
+<rect x=".75" y=".75" width="1198.5" height="368.5" rx="18" fill="none" stroke="url(#neon)" stroke-width="1.5"/>
+</svg>

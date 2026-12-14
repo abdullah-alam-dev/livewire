@@ -34,6 +34,8 @@
 
 <sub>Full reply p50 **8.49 ms** · streaming **5,308 tok/s** · barge-in interruption · graceful-degradation ladder · no API key, ever.</sub>
 
+<img src="docs/readme/latency-waterfall.svg" width="100%" alt="Animated latency waterfall — Talk to an AI. Watch every millisecond. ASR, first token (1.66 ms p50, local bench), first sentence, streaming and first audio, each timed against the pulsing 800 ms budget line">
+
 <br><br>
 
 **[🎬 First 60 seconds](#-your-first-60-seconds)** · **[🧠 How it works](#-how-it-works)** · **[🔬 The proof](#-the-proof)** · **[🚀 Quickstart](#-quickstart)** · **[🧩 Architecture](#-architecture)** · **[🌐 Browsers](#-browser-support)** · **[🚧 Limitations](#-limitations)** · **[🔭 Roadmap](#-roadmap)**
@@ -69,6 +71,8 @@
 **Streaming everywhere.** Recognition sends partial words, the brain streams tokens, and an incremental sentence chunker (`livewire/chunker.py`) releases each sentence the moment it is complete, without splitting on decimals like 3.14 or abbreviations like *e.g.* and *Dr.* The browser speaks sentence 1 while later tokens are still streaming.
 
 **Barge-in is a first-class event.** The browser cancels audio locally the instant you interrupt, and the server cancels the generation task. The state machine goes `interrupted → listening` (or `thinking` if you typed over it), and the turn is recorded as interrupted with where it happened.
+
+<img src="docs/readme/barge-in.svg" width="100%" alt="Animated barge-in: the speaking waveform is interrupted mid-sentence, stops instantly, and a listening ring opens — talk over it, press TALK, hit Esc, or just type">
 
 **Sessions outlive sockets.** Every server event carries a sequence number and is kept in a bounded per-session log (5,000 events). Each socket gets an outbox drained by its own writer task, so cancelling a reply can never cut a socket write in half. On reconnect the client sends `hello {session_id, last_seq}` and receives exactly the events it missed, including tokens generated while it was offline. If the log no longer reaches back that far, or the page was reloaded, the client rebuilds from the handshake snapshot.
 
@@ -185,6 +189,8 @@ Each turn passes or fails the **800 ms** budget on its measured e2e. The session
 <img src="docs/divider.svg" width="100%" alt="">
 
 ## 🔬 The proof
+
+<img src="docs/readme/proof-strip.svg" width="100%" alt="Proof strip: first token p50 1.66 ms (local bench, Intel Core i5-6300U) · 800 ms budget every turn · 70 tests passing · 42 local-brain topics">
 
 ### Measured benchmark
 

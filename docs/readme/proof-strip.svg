@@ -1,0 +1,26 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="190" viewBox="0 0 1200 190" role="img" aria-label="LIVEWIRE proof strip: first token p50 1.66 milliseconds on a local i5-6300U benchmark, 800 millisecond budget every turn, 70 tests passing, 42 local-brain topics.">
+<defs>
+<linearGradient id="neon" x1="0" x2="1"><stop offset="0" stop-color="#22d3ee"/><stop offset=".5" stop-color="#a78bfa"/><stop offset="1" stop-color="#f472b6"/><animate attributeName="x1" values="0;1;0" dur="7s" repeatCount="indefinite"/><animate attributeName="x2" values="1;2;1" dur="7s" repeatCount="indefinite"/></linearGradient>
+<linearGradient id="sweep" x1="0" x2="1"><stop offset="0" stop-color="#fff" stop-opacity="0"/><stop offset=".5" stop-color="#fff" stop-opacity=".09"/><stop offset="1" stop-color="#fff" stop-opacity="0"/></linearGradient>
+<pattern id="grid" width="40" height="40" patternUnits="userSpaceOnUse"><path d="M40 0H0V40" fill="none" stroke="#22d3ee" stroke-opacity=".06"/></pattern>
+<clipPath id="frame"><rect width="1200" height="190" rx="18"/></clipPath>
+</defs>
+<style>
+text{font-family='Segoe UI',system-ui,-apple-system,Helvetica,Arial,sans-serif}
+.cell{animation:pulse 3.2s ease-in-out infinite}
+@keyframes pulse{0%,100%{opacity:.82}50%{opacity:1}}
+.pulse-line{stroke-dasharray:14 10;animation:dash 1.2s linear infinite}
+@keyframes dash{to{stroke-dashoffset:-24}}
+.dot{animation:blink 1.6s ease-in-out infinite} @keyframes blink{0%,100%{opacity:1}50%{opacity:.2}}
+@media (prefers-reduced-motion:reduce){*{animation:none!important}}
+</style>
+<g clip-path="url(#frame)">
+<rect width="1200" height="190" fill="#060a13"/><rect width="1200" height="190" fill="url(#grid)"/>
+<rect x="-260" width="260" height="190" fill="url(#sweep)"><animate attributeName="x" values="-260;1200" dur="5s" repeatCount="indefinite"/></rect>
+<circle class="dot" cx="52" cy="52" r="6" fill="#34d399"/><text x="68" y="58" fill="#94a3b8" font-size="13" font-weight="700" letter-spacing="3">LIVE PROOF</text>
+<g class="cell" style="animation-delay:0.0s"><text x="195" y="92" text-anchor="middle" fill="#22d3ee" font-size="46" font-weight="900">1.66 ms</text><text x="195" y="122" text-anchor="middle" fill="#cbd5e1" font-size="14" font-weight="700" letter-spacing="2">FIRST TOKEN p50*</text></g><line x1="327" y1="42" x2="327" y2="128" stroke="#1e293b" stroke-width="2"/><g class="cell" style="animation-delay:0.5s"><text x="467" y="92" text-anchor="middle" fill="#f87171" font-size="46" font-weight="900">800 ms</text><text x="467" y="122" text-anchor="middle" fill="#cbd5e1" font-size="14" font-weight="700" letter-spacing="2">BUDGET, EVERY TURN</text></g><line x1="599" y1="42" x2="599" y2="128" stroke="#1e293b" stroke-width="2"/><g class="cell" style="animation-delay:1.0s"><text x="739" y="92" text-anchor="middle" fill="#34d399" font-size="46" font-weight="900">70</text><text x="739" y="122" text-anchor="middle" fill="#cbd5e1" font-size="14" font-weight="700" letter-spacing="2">TESTS PASSING</text></g><line x1="871" y1="42" x2="871" y2="128" stroke="#1e293b" stroke-width="2"/><g class="cell" style="animation-delay:1.5s"><text x="1011" y="92" text-anchor="middle" fill="#a78bfa" font-size="46" font-weight="900">42</text><text x="1011" y="122" text-anchor="middle" fill="#cbd5e1" font-size="14" font-weight="700" letter-spacing="2">LOCAL-BRAIN TOPICS</text></g>
+<path class="pulse-line" d="M60 158 H430 L465 138 L500 172 L535 150 H1140" fill="none" stroke="url(#neon)" stroke-width="3" stroke-linejoin="round"/>
+<text x="1140" y="34" text-anchor="end" fill="#64748b" font-size="12">*local bench · Intel Core i5-6300U</text>
+</g>
+<rect x=".75" y=".75" width="1198.5" height="188.5" rx="18" fill="none" stroke="url(#neon)" stroke-width="1.5"/>
+</svg>
