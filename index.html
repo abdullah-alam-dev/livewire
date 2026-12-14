@@ -1,0 +1,865 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>LIVEWIRE — talk to an AI, watch every millisecond</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Cpath d='M18 2 6 18h8l-2 12 12-16h-8z' fill='%233ef0ff'/%3E%3C/svg%3E">
+<style>
+:root{
+  --bg:#06080c; --panel:#0c1018; --panel2:#111723; --line:#1c2433; --text:#dbe4f0; --dim:#7d8aa0; --faint:#4a5568;
+  --cyan:#3ef0ff; --mag:#ff3e9d; --ok:#34d399; --bad:#f87171; --warn:#fbbf24;
+  --asr:#a78bfa; --ttft:#3ef0ff; --stream:#60a5fa; --tts:#fbbf24;
+  --mono:"JetBrains Mono","Cascadia Mono",Consolas,ui-monospace,monospace;
+  --sans:Inter,"Segoe UI",system-ui,-apple-system,sans-serif;
+}
+*{box-sizing:border-box}
+html,body{margin:0;height:100%}
+body{background:radial-gradient(1200px 600px at 15% -10%,#0f2233 0,transparent 60%),radial-gradient(900px 500px at 110% 10%,#2a0f24 0,transparent 55%),var(--bg);
+  color:var(--text);font:14px/1.5 var(--sans);min-height:100vh}
+body:before{content:"";position:fixed;inset:0;pointer-events:none;opacity:.35;
+  background-image:linear-gradient(var(--line) 1px,transparent 1px),linear-gradient(90deg,var(--line) 1px,transparent 1px);
+  background-size:48px 48px;-webkit-mask-image:radial-gradient(ellipse at 50% 0,#000 0,transparent 75%);mask-image:radial-gradient(ellipse at 50% 0,#000 0,transparent 75%)}
+header{display:flex;align-items:center;gap:18px;padding:14px 24px;border-bottom:1px solid var(--line);position:relative;flex-wrap:wrap}
+.logo{font:700 20px/1 var(--mono);letter-spacing:.22em;display:flex;align-items:center;gap:10px}
+.logo b{color:var(--cyan);text-shadow:0 0 18px #3ef0ff88}
+.tag{color:var(--dim);font-size:12px}
+.badges{display:flex;gap:8px;margin-left:auto;flex-wrap:wrap}
+.badge{display:flex;align-items:center;gap:7px;padding:5px 10px;border:1px solid var(--line);border-radius:999px;background:var(--panel);
+  font:600 11px/1 var(--mono);letter-spacing:.08em;color:var(--dim)}
+.badge i{width:8px;height:8px;border-radius:50%;background:var(--faint)}
+.badge small{font-weight:400;letter-spacing:0;color:var(--dim)}
+.badge.ok i{background:var(--ok);box-shadow:0 0 8px var(--ok)}
+.badge.ok,.badge.live{color:var(--text)}
+.badge.live i{background:var(--cyan);box-shadow:0 0 10px var(--cyan);animation:pulse 1s infinite}
+.badge.warn i{background:var(--warn);box-shadow:0 0 8px var(--warn)}
+.badge.warn{color:var(--warn);border-color:#5a4512}
+.badge.fail i{background:var(--bad)}
+.badge.fail{color:var(--bad);border-color:#5a1c1c}
+@keyframes pulse{50%{opacity:.35}}
+#notices{display:flex;flex-direction:column;gap:6px;padding:0 24px}
+#notices:not(:empty){padding-top:10px}
+.notice{display:flex;gap:10px;align-items:flex-start;padding:9px 12px;border:1px solid #5a4512;background:#1a1407;color:#f6d88a;border-radius:8px;font-size:13px}
+.notice.info{border-color:#16405a;background:#08141d;color:#9fdcff}
+.notice.err{border-color:#5a1c1c;background:#1d0b0b;color:#fca5a5}
+.notice button{margin-left:auto;background:none;border:0;color:inherit;cursor:pointer;font-size:15px;line-height:1}
+main{display:grid;grid-template-columns:minmax(0,1.15fr) minmax(380px,1fr);gap:18px;padding:18px 24px 24px;align-items:start}
+@media (max-width:980px){main{grid-template-columns:1fr}}
+.panel{background:linear-gradient(180deg,var(--panel2),var(--panel));border:1px solid var(--line);border-radius:14px;overflow:hidden}
+.ph{display:flex;align-items:center;gap:10px;padding:11px 16px;border-bottom:1px solid var(--line);font:600 11px/1 var(--mono);letter-spacing:.14em;color:var(--dim);text-transform:uppercase}
+.ph .r{margin-left:auto;display:flex;gap:8px;align-items:center}
+#stateChip{padding:4px 9px;border-radius:6px;background:#101826;border:1px solid var(--line);color:var(--text);letter-spacing:.1em}
+#stateChip[data-s=listening]{color:var(--cyan);border-color:#1b5560}
+#stateChip[data-s=thinking]{color:var(--asr);border-color:#3b2f66}
+#stateChip[data-s=speaking]{color:var(--ok);border-color:#17503b}
+#stateChip[data-s=interrupted]{color:var(--mag);border-color:#5f1a3c}
+#log{height:min(52vh,520px);overflow-y:auto;padding:16px;display:flex;flex-direction:column;gap:12px}
+.empty{margin:auto;text-align:center;color:var(--dim);max-width:380px}
+.empty h2{font:600 15px var(--mono);color:var(--text);letter-spacing:.06em}
+.msg{max-width:88%;padding:10px 13px;border-radius:12px;white-space:pre-wrap;word-wrap:break-word}
+.msg.user{align-self:flex-end;background:#13263a;border:1px solid #1d3b57}
+.msg.bot{align-self:flex-start;background:#0f1520;border:1px solid var(--line)}
+.msg .meta{display:flex;gap:10px;margin-top:6px;font:11px var(--mono);color:var(--faint)}
+.msg .meta .src{color:var(--dim)}
+.msg.bot.streaming .body:after{content:"▍";color:var(--cyan);animation:pulse .8s infinite}
+.msg .cut{color:var(--mag)}
+.msg .handoff{display:block;margin:6px 0;color:var(--warn);font:11px var(--mono)}
+.msg.partial{align-self:flex-end;background:transparent;border:1px dashed #1d3b57;color:var(--dim);font-style:italic}
+.controls{display:flex;align-items:center;gap:14px;padding:14px 16px;border-top:1px solid var(--line);flex-wrap:wrap}
+#talk{width:74px;height:74px;border-radius:50%;border:1px solid #1b5560;background:radial-gradient(circle at 50% 35%,#123445,#08141c);
+  color:var(--cyan);font:700 11px var(--mono);letter-spacing:.12em;cursor:pointer;position:relative;flex:none;user-select:none;touch-action:none}
+#talk:hover{box-shadow:0 0 24px #3ef0ff33}
+#talk.on{background:radial-gradient(circle at 50% 35%,#1f6d80,#0b2530);box-shadow:0 0 0 6px #3ef0ff22,0 0 34px #3ef0ff66}
+#talk:disabled{opacity:.35;cursor:not-allowed;box-shadow:none}
+.vu{flex:1;min-width:180px;display:flex;flex-direction:column;gap:6px}
+#wave{width:100%;height:46px;background:#070b11;border:1px solid var(--line);border-radius:8px;display:block}
+.vu-row{display:flex;gap:10px;align-items:center;font:11px var(--mono);color:var(--dim)}
+.switch{display:flex;align-items:center;gap:8px;cursor:pointer;user-select:none;font:600 11px var(--mono);letter-spacing:.08em;color:var(--dim)}
+.switch input{appearance:none;-webkit-appearance:none;width:34px;height:18px;border-radius:999px;background:#1a2230;border:1px solid var(--line);position:relative;cursor:pointer;margin:0}
+.switch input:after{content:"";position:absolute;top:2px;left:2px;width:12px;height:12px;border-radius:50%;background:var(--dim);transition:.15s}
+.switch input:checked{background:#0d3a44;border-color:#1b5560}
+.switch input:checked:after{left:18px;background:var(--cyan)}
+.switch input:disabled{opacity:.4;cursor:not-allowed}
+form#typed{display:flex;gap:8px;padding:0 16px 16px}
+#text{flex:1;background:#070b11;border:1px solid var(--line);border-radius:10px;color:var(--text);padding:11px 13px;font:14px var(--sans);outline:none}
+#text:focus{border-color:#1b5560;box-shadow:0 0 0 3px #3ef0ff1a}
+.btn{background:#0d1a26;border:1px solid #1d3b57;color:var(--text);border-radius:10px;padding:0 15px;font:600 12px var(--mono);letter-spacing:.06em;cursor:pointer}
+.btn:hover{border-color:var(--cyan)}
+.btn:disabled{opacity:.4;cursor:not-allowed}
+.hint{padding:0 16px 14px;color:var(--faint);font-size:12px}
+kbd{font:11px var(--mono);border:1px solid var(--line);border-bottom-width:2px;border-radius:4px;padding:0 4px;color:var(--dim)}
+.tabs{display:flex;gap:4px}
+.tabs button{background:none;border:1px solid transparent;color:var(--dim);font:600 11px var(--mono);letter-spacing:.12em;padding:5px 9px;border-radius:6px;cursor:pointer;text-transform:uppercase}
+.tabs button.act{color:var(--text);border-color:var(--line);background:#0b111a}
+.hud,.replay{padding:14px 16px 16px}
+.stats{display:grid;grid-template-columns:repeat(5,1fr);gap:8px;margin-bottom:14px}
+.stat{background:#080c13;border:1px solid var(--line);border-radius:10px;padding:9px 10px;min-width:0}
+.stat label{display:block;font:600 10px var(--mono);letter-spacing:.1em;color:var(--dim);text-transform:uppercase;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.stat output{display:block;font:600 19px var(--mono);margin-top:3px;white-space:nowrap}
+.stat output small{font-size:11px;color:var(--dim);font-weight:400}
+.stat.pass{border-color:#17503b}.stat.pass output{color:var(--ok)}
+.stat.fail{border-color:#5a1c1c}.stat.fail output{color:var(--bad)}
+.wf{position:relative;background:#070b11;border:1px solid var(--line);border-radius:10px;padding:12px 12px 26px}
+.wf-row{display:grid;grid-template-columns:92px 1fr 70px;align-items:center;gap:8px;height:24px}
+.wf-row span{font:11px var(--mono);color:var(--dim)}
+.wf-row b{font:600 11px var(--mono);text-align:right}
+.track{position:relative;height:12px}
+.bar{position:absolute;top:0;height:12px;border-radius:3px;min-width:2px}
+.axis{position:absolute;left:112px;right:90px;bottom:6px;height:14px;font:10px var(--mono);color:var(--faint)}
+.axis span{position:absolute;transform:translateX(-50%)}
+.budget{position:absolute;top:6px;bottom:20px;border-left:1px dashed var(--mag);pointer-events:none}
+.budget em{position:absolute;top:-4px;left:4px;font:10px var(--mono);color:var(--mag);font-style:normal;white-space:nowrap}
+.wf-empty{color:var(--faint);font:12px var(--mono);text-align:center;padding:26px 0}
+table{width:100%;border-collapse:collapse;margin-top:14px;font:12px var(--mono)}
+th,td{padding:6px 8px;border-bottom:1px solid var(--line);text-align:right}
+th:first-child,td:first-child{text-align:left;color:var(--dim)}
+th{font-size:10px;letter-spacing:.1em;color:var(--faint);font-weight:600;text-transform:uppercase}
+.sw{display:inline-block;width:8px;height:8px;border-radius:2px;margin-right:7px}
+.foot{display:flex;justify-content:space-between;gap:10px;margin-top:10px;color:var(--dim);font:11px var(--mono);flex-wrap:wrap}
+.pass-t{color:var(--ok)}.fail-t{color:var(--bad)}
+.step{display:flex;align-items:center;gap:8px;margin-bottom:12px}
+.step output{font:600 12px var(--mono);color:var(--dim);flex:1;text-align:center}
+.rp-card{background:#080c13;border:1px solid var(--line);border-radius:10px;padding:12px;margin-bottom:12px}
+.rp-card p{margin:4px 0;white-space:pre-wrap}
+.rp-card .k{font:600 10px var(--mono);letter-spacing:.1em;color:var(--faint);text-transform:uppercase}
+.chips{display:flex;gap:6px;flex-wrap:wrap;margin-top:8px}
+.chip{font:11px var(--mono);border:1px solid var(--line);border-radius:6px;padding:2px 7px;color:var(--dim)}
+.chip.m{color:var(--mag);border-color:#5f1a3c}
+[hidden]{display:none!important}
+</style>
+<script src="boot.js"></script>
+</head>
+<body>
+<header>
+  <div class="logo"><svg width="18" height="22" viewBox="0 0 32 32" aria-hidden="true"><path d="M18 2 6 18h8l-2 12 12-16h-8z" fill="#3ef0ff"/></svg><span>LIVE<b>WIRE</b></span></div>
+  <div class="tag">Talk to an AI. Watch every millisecond.</div>
+  <div class="badges" id="badges">
+    <div class="badge" id="b-link"><i></i>LINK <small>connecting</small></div>
+    <div class="badge" id="b-mic"><i></i>MIC <small>…</small></div>
+    <div class="badge" id="b-asr"><i></i>ASR <small>…</small></div>
+    <div class="badge" id="b-brain"><i></i>BRAIN <small>…</small></div>
+    <div class="badge" id="b-tts"><i></i>TTS <small>…</small></div>
+  </div>
+</header>
+<div id="notices" aria-live="polite"></div>
+<main>
+  <section class="panel">
+    <div class="ph">Conversation <div class="r"><span id="stateChip" data-s="idle">IDLE</span></div></div>
+    <div id="log" aria-live="polite">
+      <div class="empty" id="empty"><h2>Say something.</h2>
+        <p>Hold the talk button (or <kbd>Space</kbd>) and speak, switch on hands-free, or just type. Talk over a reply to interrupt it. Every stage of every turn is timed on the right.</p></div>
+    </div>
+    <div class="controls">
+      <button id="talk" title="Hold to talk (Space). Pressing while it speaks interrupts.">TALK</button>
+      <div class="vu">
+        <canvas id="wave" width="600" height="92" aria-label="microphone waveform"></canvas>
+        <div class="vu-row"><span id="vuText">mic idle</span><span style="margin-left:auto" id="modeText"></span></div>
+      </div>
+      <label class="switch" title="Continuous listening: speak any time, including over a reply"><input type="checkbox" id="handsfree">HANDS-FREE</label>
+    </div>
+    <form id="typed" autocomplete="off">
+      <input id="text" placeholder="Type a message. Always works, even with no mic or speech engine." maxlength="2000" aria-label="message">
+      <button class="btn" id="send">SEND</button>
+    </form>
+    <div class="hint">Try: <em>what is barge-in</em> · <em>tell me more</em> · <em>why is the sky blue</em> · <em>what is p95</em> · <kbd>Esc</kbd> interrupts</div>
+  </section>
+
+  <section class="panel">
+    <div class="ph">
+      <div class="tabs" role="tablist"><button id="tabHud" class="act" role="tab">Latency HUD</button><button id="tabReplay" role="tab">Replay</button></div>
+      <div class="r"><button class="btn" id="newSession" style="height:26px" title="Start over: clears this conversation">NEW SESSION</button><button class="btn" id="export" style="height:26px">EXPORT JSON</button></div>
+    </div>
+    <div class="hud" id="hud">
+      <div class="stats">
+        <div class="stat" id="s-asr"><label>ASR</label><output>—</output></div>
+        <div class="stat" id="s-ttft"><label>First token</label><output>—</output></div>
+        <div class="stat" id="s-tps"><label>Tokens/s</label><output>—</output></div>
+        <div class="stat" id="s-tts"><label>TTS start</label><output>—</output></div>
+        <div class="stat" id="s-e2e"><label>First output</label><output>—</output></div>
+      </div>
+      <div id="wfLive"><div class="wf"><div class="wf-empty">no turns measured yet</div></div></div>
+      <table id="sumTable"><thead><tr><th>Stage (session)</th><th>p50</th><th>p95</th><th>n</th></tr></thead><tbody></tbody></table>
+      <div class="foot"><span id="budgetText">budget: first output ≤ 800 ms</span><span id="transportText"></span></div>
+    </div>
+    <div class="replay" id="replay" hidden>
+      <div class="step"><button class="btn" id="prev" style="height:28px">◀ PREV</button><output id="stepOut">no turns yet</output><button class="btn" id="next" style="height:28px">NEXT ▶</button></div>
+      <div id="rpBody"></div>
+    </div>
+  </section>
+</main>
+
+<script>
+"use strict";
+/* ===================================================================
+   LIVEWIRE client. Every number displayed comes from performance.now()
+   marks taken here or perf_counter marks taken on the server; the two
+   clocks are never subtracted from each other.
+   =================================================================== */
+const $ = (id) => document.getElementById(id);
+const now = () => performance.now();
+const BUDGET = 800;
+const STAGES = [
+  ["asr_ms", "ASR (speech end → final)", "--asr"],
+  ["ttft_ms", "First token (server)", "--ttft"],
+  ["client_ttft_ms", "First token (browser)", "--ttft"],
+  ["first_sentence_ms", "First sentence (server)", "--stream"],
+  ["tokens_per_s", "Tokens / second", "--stream"],
+  ["tts_start_ms", "Send → first audio", "--tts"],
+  ["e2e_ms", "Input end → first output", "--ok"],
+];
+
+// the static build keeps its session across reloads and tabs; the server build per tab
+function idStore() { return window.LW_STATIC ? localStorage : sessionStorage; }
+const LW = window.LW = {
+  sessionId: idStore().getItem("lw.session") || null,
+  lastSeq: 0, state: "idle", link: "connecting",
+  caps: { mic: "unknown", asr: "unsupported", tts: "unsupported", detail: "" },
+  ladder: null, brain: null, speaking: false, listening: false, micLive: false,
+  turns: new Map(),          // turn_id -> {user, reply, modality, sources, interrupted, metrics, sentences, done}
+  pendingInputs: [],         // client timing records awaiting their turn_id (FIFO, in send order)
+  timing: new Map(),         // turn_id -> client marks
+  currentTurn: null, handsFree: false, replayIdx: -1, events: 0,
+};
+let ws = null, backoff = 250, outQueue = [], ready = false, pingTimer = null;
+
+/* ---------------- notices & badges ---------------- */
+const shownNotices = new Set();
+function notice(text, kind = "warn", key = text, sticky = true) {
+  if (shownNotices.has(key)) return;
+  shownNotices.add(key);
+  const el = document.createElement("div");
+  el.className = "notice " + (kind === "warn" ? "" : kind);
+  el.dataset.key = key;
+  el.innerHTML = `<span></span><button aria-label="dismiss">×</button>`;
+  el.firstChild.textContent = text;
+  el.lastChild.onclick = () => { el.remove(); shownNotices.delete(key); };
+  $("notices").appendChild(el);
+  if (!sticky) setTimeout(() => { el.remove(); shownNotices.delete(key); }, 6000);
+}
+function clearNotice(key) {
+  document.querySelectorAll(`.notice[data-key="${CSS.escape(key)}"]`).forEach((n) => n.remove());
+  shownNotices.delete(key);
+}
+function badge(id, cls, text) {
+  const b = $("b-" + id);
+  b.className = "badge " + cls;
+  b.querySelector("small").textContent = text;
+}
+function voiceIn() { const c = LW.caps; return c.asr === "available" && c.mic !== "denied" && c.mic !== "unavailable"; }
+function renderBadges() {
+  const c = LW.caps;
+  badge("link", { connected: "ok", connecting: "warn", reconnecting: "warn" }[LW.link] || "fail",
+        window.LW_ENGINE && LW.link === "connected" ? "in-browser" : LW.link);
+  badge("mic", c.mic === "granted" ? (LW.micLive ? "live" : "ok") : c.mic === "unknown" ? "" : "fail",
+        { granted: LW.micLive ? "live" : "granted", denied: "denied", unavailable: "none", unknown: "not asked" }[c.mic]);
+  badge("asr", c.asr === "available" ? (LW.listening ? "live" : "ok") : "fail",
+        c.asr === "available" ? (LW.listening ? "listening" : "ready") : c.asr);
+  const br = LW.brain;
+  if (br) badge("brain", br.degraded ? "warn" : "ok", br.degraded ? `${br.active} (fallback)` : br.active);
+  badge("tts", c.tts === "available" ? (LW.speaking ? "live" : "ok") : "fail",
+        c.tts === "available" ? (LW.speaking ? "speaking" : "ready") : c.tts);
+  $("talk").disabled = !voiceIn();
+  $("handsfree").disabled = !voiceIn();
+  $("modeText").textContent = `${voiceIn() ? "voice" : "typed"} in · ${c.tts === "available" ? "speech" : "text"} out · ${br ? br.active : "…"} brain`;
+}
+
+/* ---------------- WebSocket with session resume ---------------- */
+function wsUrl() { return (location.protocol === "https:" ? "wss://" : "ws://") + location.host + "/ws"; }
+function connect() {
+  ws = window.LW_ENGINE ? new window.LW_ENGINE.socket() : new WebSocket(wsUrl());
+  ready = false;
+  ws.onopen = () => ws.send(JSON.stringify({ type: "hello", session_id: LW.sessionId, last_seq: LW.lastSeq }));
+  ws.onmessage = (m) => { let ev; try { ev = JSON.parse(m.data); } catch { return; } onEvent(ev); };
+  ws.onclose = () => {
+    ready = false; clearInterval(pingTimer);
+    const wasUp = LW.link === "connected";
+    LW.link = "reconnecting"; renderBadges();
+    if (wasUp) notice("Connection lost. Reconnecting and resuming this session; you can keep typing.", "info", "link");
+    setTimeout(connect, backoff);
+    backoff = Math.min(backoff * 2, 4000);
+  };
+  ws.onerror = () => {};
+}
+function send(msg) {
+  if (ready && ws && ws.readyState === 1) { stampSend(msg); ws.send(JSON.stringify(msg)); return true; }
+  if (msg.type === "text_input" || msg.type === "asr_final") outQueue.push(msg);  // user words are never dropped
+  return false;
+}
+function stampSend(msg) {
+  if (msg.type !== "text_input" && msg.type !== "asr_final") return;
+  const rec = msg._rec || { modality: msg.type === "asr_final" ? "voice" : "typed" }; delete msg._rec;
+  rec.sendT = now();
+  if (rec.inputEnd == null) rec.inputEnd = rec.sendT;  // typed (or queued offline): input ends when it is sent
+  LW.pendingInputs.push(rec);
+}
+
+/* ---------------- server events ---------------- */
+function onEvent(ev) {
+  if (ev.type === "session") return onSession(ev);
+  if (typeof ev.seq === "number") {
+    if (ev.seq <= LW.lastSeq) return;   // already applied (replay overlap)
+    LW.lastSeq = ev.seq;
+  }
+  LW.events++;
+  switch (ev.type) {
+    case "state": onState(ev.state); break;
+    case "partial_transcript": break;   // our own partial is already on screen, instantly
+    case "final_transcript": onFinal(ev); break;
+    case "token": onToken(ev); break;
+    case "sentence": onSentence(ev); break;
+    case "tts_start": break;
+    case "turn_end": onTurnEnd(ev); break;
+    case "metrics": onMetrics(ev); break;
+    case "degradation": onDegradation(ev); break;
+    case "error": if (ev.code !== "empty_input") notice(`Server: ${ev.message}`, "err", "err:" + ev.message, false); break;
+  }
+}
+function onSession(ev) {
+  const had = LW.sessionId, fresh = LW.lastSeq === 0;
+  ready = true; backoff = 250;
+  if (!ev.resumed && had && LW.turns.size) notice("The previous session had expired on the server, so a fresh one started.", "info", "expired");
+  // new session, a gap in the event log, or a page reload: rebuild from the authoritative snapshot
+  if (!ev.resumed || ev.gap || fresh) rebuild(ev);
+  LW.sessionId = ev.session_id; idStore().setItem("lw.session", ev.session_id);
+  LW.link = "connected"; clearNotice("link");
+  if (ev.resumed && !fresh) notice(`Reconnected. Session resumed: ${ev.replay} missed event${ev.replay === 1 ? "" : "s"} replayed, nothing lost.`, "info", "resumed", false);
+  LW.brain = ev.brain; LW.ladder = ev.ladder;
+  onState(ev.state);
+  // a resumed session already knows this browser's capabilities; a new one learns them from the caps below
+  if (ev.resumed) for (const n of (ev.ladder && ev.ladder.notices) || []) notice(n, "warn", n);
+  renderBadges();
+  ws.send(JSON.stringify({ type: "caps", ...LW.caps }));
+  // playback may have finished while we were offline, so that playback_done never arrived
+  if (ev.resumed && ev.state === "speaking" && LW.currentTurn && !tts.active())
+    send({ type: "playback_done", turn_id: LW.currentTurn });
+  const q = outQueue; outQueue = [];
+  q.forEach((m) => send(m));
+  clearInterval(pingTimer);
+  pingTimer = setInterval(() => send({ type: "ping", t: now() }), 15000);
+}
+function rebuild(snap) {
+  LW.turns.clear(); LW.pendingInputs = []; LW.timing.clear();
+  $("log").querySelectorAll(".msg").forEach((n) => n.remove());
+  LW.lastSeq = snap.seq || 0;            // replayed events up to here are already in the snapshot
+  for (const t of snap.turns || []) {
+    const rec = { user: t.user, reply: t.reply, modality: t.modality, sources: t.sources || [],
+      interrupted: t.interrupted, metrics: t.metrics, sentences: t.sentences || [], done: t.complete };
+    LW.turns.set(t.id, rec);
+    addMsg("user", t.user, t.modality);
+    const b = addMsg("bot", t.reply); b.dataset.turn = t.id;
+    if (t.complete) finishBubble(b, rec); else b.classList.add("streaming");
+    LW.currentTurn = t.id;
+  }
+  $("empty").hidden = LW.turns.size > 0;
+  if (snap.summary) renderSummary(snap.summary);
+  const last = [...LW.turns.values()].pop();
+  if (last && last.metrics) renderLive(last.metrics);
+  renderReplay();
+}
+function onState(s) {
+  LW.state = s;
+  const c = $("stateChip"); c.dataset.s = s; c.textContent = s.toUpperCase();
+}
+function onFinal(ev) {
+  const rec = LW.pendingInputs.shift() || {};
+  LW.timing.set(ev.turn_id, rec);
+  LW.currentTurn = ev.turn_id;
+  clearPartial();
+  $("empty").hidden = true;
+  LW.turns.set(ev.turn_id, { user: ev.text, reply: "", modality: ev.modality, sources: [], sentences: [], interrupted: null, metrics: null, done: false });
+  addMsg("user", ev.text, ev.modality);
+  const b = addMsg("bot", ""); b.classList.add("streaming"); b.dataset.turn = ev.turn_id;
+  tts.beginTurn(ev.turn_id);
+}
+function bubble(turnId) { return $("log").querySelector(`.msg.bot[data-turn="${turnId}"]`); }
+function onToken(ev) {
+  const t = LW.turns.get(ev.turn_id); if (!t) return;
+  const b = bubble(ev.turn_id); if (!b) return;
+  const body = b.querySelector(".body");
+  const prevSrc = t.sources[t.sources.length - 1];
+  if (prevSrc && prevSrc !== ev.source) {
+    const h = document.createElement("span"); h.className = "handoff";
+    h.textContent = `↳ ${prevSrc} failed mid-reply; ${ev.source} brain continues`;
+    body.appendChild(h);
+  }
+  if (!t.sources.includes(ev.source)) t.sources.push(ev.source);
+  t.reply += ev.text;
+  body.appendChild(document.createTextNode(ev.text));
+  const rec = LW.timing.get(ev.turn_id);
+  if (rec && rec.sendT != null && rec.firstTokenT == null) {
+    rec.firstTokenT = now();
+    const m = { type: "client_timings", turn_id: ev.turn_id, send_to_first_token_ms: +(rec.firstTokenT - rec.sendT).toFixed(1) };
+    if (LW.caps.tts !== "available") { m.e2e_ms = +(rec.firstTokenT - rec.inputEnd).toFixed(1); m.first_output = "text"; }
+    send(m);
+  }
+  scrollLog();
+}
+function onSentence(ev) {
+  const t = LW.turns.get(ev.turn_id); if (!t) return;
+  t.sentences.push(ev.text);
+  if (ev.turn_id === LW.currentTurn && !t.interrupted) tts.speak(ev.turn_id, ev.text);
+}
+function onTurnEnd(ev) {
+  const t = LW.turns.get(ev.turn_id); if (!t) return;
+  t.done = true; t.reply = ev.reply; t.sources = ev.sources;
+  if (ev.interrupted) t.interrupted = t.interrupted || "generation";
+  finishBubble(bubble(ev.turn_id), t);
+  tts.generationDone(ev.turn_id);
+}
+function finishBubble(b, t) {
+  if (!b) return;
+  b.classList.remove("streaming");
+  let meta = b.querySelector(".meta");
+  if (!meta) { meta = document.createElement("div"); meta.className = "meta"; b.appendChild(meta); }
+  meta.textContent = "";
+  const span = (txt, cls) => { const s = document.createElement("span"); if (cls) s.className = cls; s.textContent = txt; meta.appendChild(s); };
+  span((t.sources || []).join(" → ") || "—", "src");
+  if (t.interrupted) span(`✂ interrupted (${t.interrupted})`, "cut");
+  const m = t.metrics;
+  if (m && m.ttft_ms != null) span(`ttft ${fmt(m.ttft_ms)}`);
+  if (m && m.e2e_ms != null) span(`first ${m.first_output || "output"} ${fmt(m.e2e_ms)}`);
+}
+function onMetrics(ev) {
+  const t = LW.turns.get(ev.turn_id);
+  if (t) { t.metrics = ev.turn; if (t.done) finishBubble(bubble(ev.turn_id), t); }
+  if (ev.turn_id === LW.currentTurn || !LW.currentTurn) renderLive(ev.turn);
+  renderSummary(ev.summary);
+  renderReplay();
+}
+function onDegradation(ev) {
+  LW.ladder = ev.ladder;
+  const e = ev.event;
+  if (e && e.rung === "brain") {
+    LW.brain = { ...(LW.brain || {}), active: e.active, degraded: e.status === "degraded", reason: e.reason };
+    if (e.status === "restored") { clearNotice("brain"); notice(`Model provider recovered: ${e.active} is answering again.`, "info", "brain-ok", false); }
+    else notice(`Model provider failed (${e.reason}). The local brain took over; this conversation continues.`, "warn", "brain");
+  }
+  for (const n of ev.ladder.notices || []) if (!/model provider/i.test(n)) notice(n, "warn", n);
+  renderBadges();
+}
+
+/* ---------------- conversation log ---------------- */
+function addMsg(who, text, modality) {
+  const el = document.createElement("div");
+  el.className = "msg " + who;
+  const body = document.createElement("span"); body.className = "body"; body.textContent = text;
+  el.appendChild(body);
+  if (who === "user") { const m = document.createElement("div"); m.className = "meta"; m.textContent = modality === "voice" ? "voice" : "typed"; el.appendChild(m); }
+  $("log").insertBefore(el, $("partial"));
+  scrollLog();
+  return el;
+}
+function showPartial(text) {
+  let p = $("partial");
+  if (!p) { p = document.createElement("div"); p.id = "partial"; p.className = "msg partial"; $("log").appendChild(p); }
+  p.textContent = text + " …"; $("empty").hidden = true; scrollLog();
+}
+function clearPartial() { const p = $("partial"); if (p) p.remove(); }
+function scrollLog() { const l = $("log"); l.scrollTop = l.scrollHeight; }
+
+/* ---------------- user input paths ---------------- */
+function replying() { return LW.state === "thinking" || LW.state === "speaking" || tts.active(); }
+function submitText(text) {
+  text = text.trim(); if (!text) return;
+  if (replying()) bargeIn("typed");
+  if (!send({ type: "text_input", text, _rec: { modality: "typed" } }))
+    notice("Offline: your message is queued and will be sent the moment the link is back.", "info", "queued", false);
+}
+$("typed").addEventListener("submit", (e) => { e.preventDefault(); const t = $("text").value; $("text").value = ""; submitText(t); });
+
+function bargeIn(trigger) {
+  const wasSpeaking = tts.active();
+  tts.cancel();                                  // stop audio locally and instantly, before any network round trip
+  const t = LW.turns.get(LW.currentTurn);
+  if (t && (!t.done || wasSpeaking)) {
+    if (!t.interrupted) t.interrupted = t.done ? "playback" : "generation";
+    finishBubble(bubble(LW.currentTurn), t);
+  }
+  send({ type: "barge_in", trigger, turn_id: LW.currentTurn });
+}
+
+/* ---------------- text-to-speech (sentence-chunked) ---------------- */
+const tts = (() => {
+  const synth = window.speechSynthesis;
+  let turn = null, queued = 0, startedFor = null, genDone = false, cancelled = false, watchdog = null;
+  let spoken = [];  // recently spoken sentences, for the hands-free echo guard
+  function supported() { return !!(synth && window.SpeechSynthesisUtterance); }
+  function finish() {
+    LW.speaking = false; renderBadges();
+    if (turn != null && genDone && !cancelled) send({ type: "playback_done", turn_id: turn });
+  }
+  return {
+    supported, spokenText: () => spoken.join(" "),
+    active: () => LW.speaking === true || queued > 0,
+    beginTurn(id) { turn = id; queued = 0; startedFor = null; genDone = false; cancelled = false; },
+    generationDone(id) { if (id === turn) { genDone = true; if (queued === 0 && startedFor === id) finish(); } },
+    speak(id, text) {
+      if (LW.caps.tts !== "available" || id !== turn || cancelled) return;
+      const u = new SpeechSynthesisUtterance(text);
+      u.lang = navigator.language || "en-US";
+      queued++;
+      u.onstart = () => {
+        if (cancelled || id !== turn) return;
+        clearTimeout(watchdog);
+        spoken.push(text); spoken = spoken.slice(-3);
+        LW.speaking = true; renderBadges();
+        if (startedFor !== id) {
+          startedFor = id;
+          const rec = LW.timing.get(id);
+          send({ type: "tts_started", turn_id: id });
+          if (rec && rec.sendT != null) {
+            rec.ttsStartT = now();
+            send({ type: "client_timings", turn_id: id, send_to_tts_start_ms: +(rec.ttsStartT - rec.sendT).toFixed(1),
+                   e2e_ms: +(rec.ttsStartT - rec.inputEnd).toFixed(1), first_output: "audio" });
+          }
+        }
+      };
+      const done = () => { if (id !== turn || cancelled) return; queued = Math.max(0, queued - 1); if (queued === 0) finish(); };
+      u.onend = done;
+      u.onerror = (e) => {
+        done();
+        if (e.error !== "interrupted" && e.error !== "canceled") ttsFailed(e.error || "unknown error");
+      };
+      if (startedFor !== id && queued === 1) {
+        clearTimeout(watchdog);
+        watchdog = setTimeout(() => { if (startedFor !== id && !cancelled && id === turn) ttsFailed("no audio started within 3 s"); }, 3000);
+      }
+      synth.speak(u);
+    },
+    cancel() {
+      cancelled = true; clearTimeout(watchdog); queued = 0;
+      if (supported()) synth.cancel();
+      LW.speaking = false; renderBadges();
+    },
+    clearSpoken() { spoken = []; },
+  };
+})();
+function ttsFailed(why) {
+  const t = tts; t.cancel();
+  setCaps({ tts: "error", detail: `speech synthesis: ${why}` });
+  // the server stops waiting for playback once the ladder says "text out"
+}
+
+/* ---------------- microphone + level meter ---------------- */
+const mic = { stream: null, ctx: null, analyser: null, data: null };
+async function probeMic() {
+  if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) return setCaps({ mic: "unavailable" });
+  try {
+    if (navigator.permissions && navigator.permissions.query) {
+      const p = await navigator.permissions.query({ name: "microphone" });
+      p.onchange = () => { if (p.state === "denied") setCaps({ mic: "denied" }); };
+      if (p.state === "denied") return setCaps({ mic: "denied" });
+      if (p.state === "granted") return openMic();
+    }
+  } catch { /* Firefox has no "microphone" permission query; ask on first use */ }
+  try {
+    const devs = await navigator.mediaDevices.enumerateDevices();
+    if (!devs.some((d) => d.kind === "audioinput")) return setCaps({ mic: "unavailable" });
+  } catch {}
+}
+async function openMic() {
+  if (mic.stream) return true;
+  if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) { setCaps({ mic: "unavailable" }); return false; }
+  try {
+    mic.stream = await navigator.mediaDevices.getUserMedia({ audio: { echoCancellation: true, noiseSuppression: true, autoGainControl: true } });
+  } catch (e) {
+    setCaps({ mic: e && (e.name === "NotFoundError" || e.name === "OverconstrainedError") ? "unavailable" : "denied" });
+    $("text").focus();
+    return false;
+  }
+  try {
+    mic.ctx = new (window.AudioContext || window.webkitAudioContext)();
+    const src = mic.ctx.createMediaStreamSource(mic.stream);
+    mic.analyser = mic.ctx.createAnalyser(); mic.analyser.fftSize = 1024;
+    mic.data = new Float32Array(mic.analyser.fftSize);
+    src.connect(mic.analyser);
+  } catch { /* the meter is cosmetic; voice input still works */ }
+  LW.micLive = true;
+  setCaps({ mic: "granted" });
+  return true;
+}
+function drawWave() {
+  const cv = $("wave"), g = cv.getContext("2d"), w = cv.width, h = cv.height;
+  g.clearRect(0, 0, w, h);
+  g.strokeStyle = "#1c2433"; g.lineWidth = 1; g.beginPath(); g.moveTo(0, h / 2); g.lineTo(w, h / 2); g.stroke();
+  if (mic.analyser) {
+    if (mic.ctx.state === "suspended") mic.ctx.resume().catch(() => {});
+    mic.analyser.getFloatTimeDomainData(mic.data);
+    let sum = 0; for (const v of mic.data) sum += v * v;
+    const rms = Math.sqrt(sum / mic.data.length), db = 20 * Math.log10(rms || 1e-8);
+    const hot = LW.listening;
+    g.lineWidth = 2; g.strokeStyle = hot ? "#3ef0ff" : "#2b6f7d"; g.shadowColor = "#3ef0ff"; g.shadowBlur = hot ? 10 : 0;
+    g.beginPath();
+    const step = mic.data.length / w;
+    for (let x = 0; x < w; x++) { const y = h / 2 + mic.data[Math.floor(x * step)] * h * 1.6; x ? g.lineTo(x, y) : g.moveTo(x, y); }
+    g.stroke(); g.shadowBlur = 0;
+    $("vuText").textContent = `level ${db < -90 ? "−∞" : db.toFixed(0)} dBFS${hot ? " · listening" : ""}`;
+  } else {
+    $("vuText").textContent = LW.caps.mic === "denied" ? "mic denied · typed mode" : LW.caps.mic === "unavailable" ? "no mic · typed mode"
+      : LW.caps.asr !== "available" ? "no speech recognition · typed mode" : "mic idle (hold TALK)";
+  }
+  requestAnimationFrame(drawWave);
+}
+
+/* ---------------- speech recognition ---------------- */
+const SR = window.SpeechRecognition || window.webkitSpeechRecognition;
+const asr = { rec: null, utt: null, ptt: false, wantOn: false, errors: 0 };
+function newUtt() { return { startT: now(), lastInterimT: null, releaseT: null, text: "", sent: false }; }
+function setupAsr() {
+  if (!SR) { setCaps({ asr: "unsupported" }); return; }
+  let r;
+  try { r = asr.rec = new SR(); } catch { setCaps({ asr: "unsupported" }); return; }
+  setCaps({ asr: "available" });
+  r.interimResults = true; r.lang = navigator.language || "en-US"; r.maxAlternatives = 1;
+  r.onstart = () => { LW.listening = true; renderBadges(); };
+  r.onresult = (e) => {
+    asr.errors = 0;
+    let interim = "";
+    for (let i = e.resultIndex; i < e.results.length; i++) {
+      const res = e.results[i], text = res[0].transcript.trim();
+      if (res.isFinal) finalResult(text); else interim += text + " ";
+    }
+    interim = interim.trim();
+    if (interim) partialResult(interim);
+  };
+  r.onerror = (e) => {
+    if (e.error === "no-speech" || e.error === "aborted") return;
+    if (e.error === "not-allowed" || e.error === "service-not-allowed") {
+      asr.wantOn = false; setHandsFree(false);
+      setCaps(e.error === "not-allowed" && LW.caps.mic !== "granted" ? { mic: "denied" } : { asr: "error", detail: e.error });
+      return;
+    }
+    asr.errors++;
+    if (asr.errors >= 2 || e.error === "network" || e.error === "audio-capture") {
+      asr.wantOn = false; setHandsFree(false);
+      setCaps({ asr: "error", detail: e.error });
+    }
+  };
+  r.onend = () => {
+    LW.listening = false; renderBadges();
+    const u = asr.utt;
+    if (u && u.text && !u.sent) finalResult(u.text);   // engine ended without a final: use what we heard
+    else if (!asr.ptt && !asr.wantOn && LW.state === "listening") send({ type: "listen_cancel" });
+    if (!asr.ptt) asr.utt = null;
+    if (asr.wantOn && LW.caps.asr === "available") setTimeout(() => { if (asr.wantOn) startRec(); }, 120);
+  };
+}
+function startRec() {
+  asr.rec.continuous = LW.handsFree;
+  try { asr.rec.start(); } catch { /* already running */ }
+}
+function isEcho(text) {
+  // hands-free on speakers: ignore recognised speech that is just our own voice coming back
+  if (!tts.active()) return false;
+  const spoken = new Set(tts.spokenText().toLowerCase().match(/[a-z0-9']+/g) || []);
+  const words = text.toLowerCase().match(/[a-z0-9']+/g) || [];
+  if (!words.length) return true;
+  const novel = words.filter((w) => !spoken.has(w)).length;
+  return novel / words.length < 0.5;
+}
+function partialResult(text) {
+  if (!asr.utt) asr.utt = newUtt();
+  if (isEcho(text)) return;
+  if (replying()) bargeIn("voice");
+  asr.utt.lastInterimT = now(); asr.utt.text = text;
+  showPartial(text);
+  send({ type: "asr_partial", text });
+}
+function finalResult(text) {
+  const u = asr.utt || newUtt();
+  const t = now();
+  if (!text || u.sent) return;
+  if (isEcho(text)) { asr.utt = null; return; }
+  u.sent = true;
+  // end of speech as the browser can observe it: talk released, otherwise the last interim update
+  const speechEnd = u.releaseT != null && u.releaseT <= t ? u.releaseT : (u.lastInterimT != null ? u.lastInterimT : t);
+  if (replying()) bargeIn("voice");
+  clearPartial();
+  const msg = { type: "asr_final", text, asr_ms: +(t - speechEnd).toFixed(1), _rec: { modality: "voice", inputEnd: speechEnd } };
+  if (!send(msg)) notice("Offline: your words are queued and will be sent when the link is back.", "info", "queued", false);
+  asr.utt = null;
+}
+async function pttDown() {
+  if (!voiceIn() || asr.ptt) return;
+  asr.ptt = true; $("talk").classList.add("on");
+  if (replying()) bargeIn("button"); else send({ type: "listen_start" });
+  tts.clearSpoken();
+  if (!(await openMic())) { asr.ptt = false; $("talk").classList.remove("on"); return; }
+  if (!asr.ptt) return;            // released while the permission prompt was open
+  asr.utt = newUtt();
+  if (!LW.handsFree) startRec();
+}
+function pttUp() {
+  if (!asr.ptt) return;
+  asr.ptt = false; $("talk").classList.remove("on");
+  if (asr.utt) asr.utt.releaseT = now();
+  if (!LW.handsFree) { try { asr.rec.stop(); } catch {} }
+}
+async function setHandsFree(on) {
+  if (LW.handsFree === on && $("handsfree").checked === on) return;
+  LW.handsFree = on; $("handsfree").checked = on;
+  if (on) {
+    if (!(await openMic())) return setHandsFree(false);
+    asr.wantOn = true; try { asr.rec.stop(); } catch {} startRec();
+  } else if (asr.wantOn) { asr.wantOn = false; try { asr.rec.stop(); } catch {} }
+}
+$("talk").addEventListener("pointerdown", (e) => {
+  e.preventDefault();
+  try { $("talk").setPointerCapture(e.pointerId); } catch {}   // drifting off the button keeps talking
+  pttDown();
+});
+["pointerup", "pointercancel"].forEach((t) => $("talk").addEventListener(t, pttUp));
+document.addEventListener("keydown", (e) => {
+  if (e.code === "Space" && !e.repeat && document.activeElement !== $("text") && !$("talk").disabled) { e.preventDefault(); pttDown(); }
+  if (e.code === "Escape" && replying()) bargeIn("button");
+});
+document.addEventListener("keyup", (e) => { if (e.code === "Space") pttUp(); });
+$("handsfree").addEventListener("change", (e) => setHandsFree(e.target.checked));
+
+/* ---------------- capabilities -> server-side ladder ---------------- */
+function setCaps(patch) {
+  const before = JSON.stringify(LW.caps);
+  Object.assign(LW.caps, patch);
+  if (LW.caps.mic !== "granted") LW.micLive = false;
+  if (JSON.stringify(LW.caps) !== before && ready && ws && ws.readyState === 1) ws.send(JSON.stringify({ type: "caps", ...LW.caps }));
+  renderBadges();
+}
+
+/* ---------------- latency HUD ---------------- */
+function fmt(ms) { return ms == null ? "—" : ms < 10 ? ms.toFixed(1) + " ms" : Math.round(ms) + " ms"; }
+function num(ms) { return ms == null ? null : ms < 10 ? ms.toFixed(1) : String(Math.round(ms)); }
+function setStat(id, value, unit, cls) {
+  const s = $(id); s.className = "stat " + (cls || "");
+  const o = s.querySelector("output"); o.textContent = value == null ? "—" : value;
+  if (value != null) { const sm = document.createElement("small"); sm.textContent = " " + unit; o.appendChild(sm); }
+}
+function renderLive(m) {
+  setStat("s-asr", num(m.asr_ms), "ms");
+  setStat("s-ttft", num(m.client_ttft_ms != null ? m.client_ttft_ms : m.ttft_ms), "ms");
+  setStat("s-tps", m.tokens_per_s == null ? null : Math.round(m.tokens_per_s).toLocaleString("en-US"), "tok/s");
+  setStat("s-tts", num(m.tts_start_ms), "ms");
+  setStat("s-e2e", num(m.e2e_ms), "ms", m.within_budget == null ? "" : m.within_budget ? "pass" : "fail");
+  $("wfLive").replaceChildren(waterfallEl(m));
+  $("transportText").textContent = (m.transport_ms != null ? `transport + render ${fmt(m.transport_ms)} · ` : "") + `${m.tokens || 0} tokens`;
+}
+function waterfallEl(m) {
+  const box = document.createElement("div"); box.className = "wf";
+  const segs = m.waterfall || [];
+  if (!segs.length) { box.innerHTML = `<div class="wf-empty">no stages measured for this turn</div>`; return box; }
+  const rows = [["asr", "ASR", "var(--asr)"], ["ttft", "1st token", "var(--ttft)"], ["stream", "streaming", "var(--stream)"], ["tts", "1st audio", "var(--tts)"]];
+  const budget = m.budget_ms || BUDGET;
+  const max = Math.max(...segs.map((s) => s.end), m.e2e_ms || 0, budget) * 1.08;
+  const pct = (v) => (100 * v / max).toFixed(3) + "%";
+  const row = (label, start, end, color, cls) => {
+    const r = document.createElement("div"); r.className = "wf-row";
+    r.innerHTML = `<span></span><div class="track"><div class="bar"></div></div><b></b>`;
+    r.firstChild.textContent = label;
+    const bar = r.querySelector(".bar");
+    bar.style.left = pct(start); bar.style.width = pct(end - start); bar.style.background = color;
+    bar.title = `${label}: ${fmt(start)} → ${fmt(end)}`;
+    const b = r.querySelector("b"); b.textContent = fmt(end - start); if (cls) b.className = cls;
+    box.appendChild(r);
+  };
+  for (const [stage, label, color] of rows) { const s = segs.find((x) => x.stage === stage); if (s) row(label, s.start, s.end, color); }
+  if (m.e2e_ms != null) row("end-to-end", 0, m.e2e_ms, m.within_budget ? "var(--ok)" : "var(--bad)", m.within_budget ? "pass-t" : "fail-t");
+  const axis = document.createElement("div"); axis.className = "axis";
+  const tick = niceStep(max);
+  for (let v = 0; v <= max; v += tick) { const s = document.createElement("span"); s.style.left = pct(v); s.textContent = v >= 1000 ? (v / 1000) + "s" : String(v); axis.appendChild(s); }
+  box.appendChild(axis);
+  const bl = document.createElement("div"); bl.className = "budget";
+  bl.style.left = `calc(112px + (100% - 202px) * ${budget / max})`;
+  bl.innerHTML = `<em>budget ${budget} ms</em>`;
+  box.appendChild(bl);
+  return box;
+}
+function niceStep(max) { const raw = max / 5, p = Math.pow(10, Math.floor(Math.log10(raw))); return [1, 2, 5, 10].map((k) => k * p).find((s) => s >= raw); }
+function renderSummary(sum) {
+  const tb = $("sumTable").querySelector("tbody"); tb.textContent = "";
+  for (const [key, label, color] of STAGES) {
+    const s = sum[key]; if (!s) continue;
+    const tps = key === "tokens_per_s";
+    const v = (x) => x == null ? "—" : (tps ? Math.round(x).toLocaleString("en-US") : (x < 10 ? x.toFixed(1) : Math.round(x))) + (tps ? "" : " ms");
+    const tr = document.createElement("tr");
+    tr.innerHTML = `<td><i class="sw" style="background:var(${color})"></i></td><td></td><td></td><td></td>`;
+    tr.children[0].appendChild(document.createTextNode(label));
+    tr.children[1].textContent = v(s.p50); tr.children[2].textContent = v(s.p95); tr.children[3].textContent = s.n;
+    if (key === "e2e_ms" && s.p95 != null) tr.children[2].className = s.p95 <= BUDGET ? "pass-t" : "fail-t";
+    tb.appendChild(tr);
+  }
+  const b = sum.budget, el = $("budgetText");
+  if (b && b.judged) {
+    el.textContent = `first output ≤ ${b.target_ms} ms: `;
+    const s = document.createElement("span"); s.className = b.passed === b.judged ? "pass-t" : "fail-t";
+    s.textContent = `${b.passed}/${b.judged} turns pass`; el.appendChild(s);
+  } else el.textContent = `budget: first output ≤ ${BUDGET} ms (no turn measured to first output yet)`;
+}
+
+/* ---------------- replay ---------------- */
+function renderReplay() {
+  const ids = [...LW.turns.keys()];
+  if (!ids.length) { $("stepOut").textContent = "no turns yet"; $("rpBody").textContent = ""; return; }
+  if (LW.replayIdx < 0 || LW.replayIdx >= ids.length || $("replay").hidden) LW.replayIdx = ids.length - 1;
+  const id = ids[LW.replayIdx], t = LW.turns.get(id);
+  $("stepOut").textContent = `turn ${LW.replayIdx + 1} / ${ids.length}`;
+  const card = document.createElement("div"); card.className = "rp-card";
+  card.innerHTML = `<p class="k">you</p><p class="u"></p><p class="k" style="margin-top:10px">livewire</p><p class="r"></p><div class="chips"></div>`;
+  card.querySelector(".u").textContent = t.user;
+  card.querySelector(".r").textContent = t.reply || "(no reply)";
+  const chips = card.querySelector(".chips");
+  const add = (txt, cls = "") => { const c = document.createElement("span"); c.className = "chip " + cls; c.textContent = txt; chips.appendChild(c); };
+  add(t.modality === "voice" ? "voice in" : "typed in");
+  add("brain: " + ((t.sources || []).join(" → ") || "—"));
+  if (t.metrics && t.metrics.first_output) add("first output: " + t.metrics.first_output);
+  if (t.interrupted) add("interrupted: " + t.interrupted, "m");
+  if (t.metrics && t.metrics.within_budget != null) add(t.metrics.within_budget ? "within budget" : "over budget", t.metrics.within_budget ? "" : "m");
+  $("rpBody").replaceChildren(card, t.metrics ? waterfallEl(t.metrics) : document.createTextNode(""));
+}
+$("prev").onclick = () => { if (LW.replayIdx > 0) { LW.replayIdx--; renderReplay(); } };
+$("next").onclick = () => { if (LW.replayIdx < LW.turns.size - 1) { LW.replayIdx++; renderReplay(); } };
+function tab(which) {
+  $("hud").hidden = which !== "hud"; $("replay").hidden = which !== "replay";
+  $("tabHud").classList.toggle("act", which === "hud"); $("tabReplay").classList.toggle("act", which === "replay");
+  if (which === "replay") renderReplay();
+}
+$("tabHud").onclick = () => tab("hud"); $("tabReplay").onclick = () => tab("replay");
+$("export").onclick = async () => {
+  let blob;
+  try {
+    if (window.LW_ENGINE) {
+      const json = window.LW_ENGINE.exportJson(LW.sessionId);
+      if (!json) throw new Error("unknown session");
+      blob = new Blob([json], { type: "application/json" });
+    } else {
+      const r = await fetch(`/api/sessions/${encodeURIComponent(LW.sessionId)}/export`);
+      if (!r.ok) throw new Error(String(r.status));
+      blob = await r.blob();
+    }
+  } catch {
+    // server unreachable: export what this browser recorded
+    const turns = [...LW.turns.entries()].map(([id, t]) => ({ id, ...t }));
+    blob = new Blob([JSON.stringify({ session_id: LW.sessionId, source: "client-copy", turns }, null, 2)], { type: "application/json" });
+  }
+  const a = document.createElement("a"); a.href = URL.createObjectURL(blob);
+  a.download = `livewire-session-${LW.sessionId || "local"}.json`; a.click();
+  setTimeout(() => URL.revokeObjectURL(a.href), 1000);
+};
+
+/* ---------------- boot ---------------- */
+setCaps({ tts: tts.supported() ? "available" : "unsupported" });
+setupAsr();
+probeMic();
+drawWave();
+$("newSession").onclick = () => {
+  tts.cancel();
+  idStore().removeItem("lw.session");
+  if (window.LW_ENGINE) window.LW_ENGINE.reset();
+  location.reload();
+};
+(window.LW_BOOT || Promise.resolve()).then(() => {
+  if (window.LW_ENGINE) notice(`Running entirely in your browser: the Python engine runs on ${window.LW_ENGINE.kind} with the local brain. ` +
+    "Model providers need outbound sockets, so they are available only when you run the server (uvicorn app:app).", "info", "static");
+  connect();
+});
+</script>
+</body>
+</html>
